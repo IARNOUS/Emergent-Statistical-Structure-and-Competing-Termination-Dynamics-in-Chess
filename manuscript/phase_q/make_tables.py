@@ -15,8 +15,8 @@ def number(v,d=5):
 def table(title,cols,rows,small=False):
     assert all(len(r)==len(cols) for r in rows)
     spec="l"+"r"*(len(cols)-1)
-    # use floating tables for compact sections; clear after each table to avoid pileups
-    return "\n".join([r"\begin{table}[htbp]\centering",r"\caption{"+title+"}",r"\small" if small else "",r"\begin{tabular}{"+spec+"}",r"\toprule"," & ".join(cols)+r"\\",r"\midrule",*[" & ".join(map(esc,r))+r"\\" for r in rows],r"\bottomrule",r"\end{tabular}",r"\end{table}",r"\clearpage",""])
+    # Keep each table intact in source order without forcing a mostly empty page.
+    return "\n".join([r"\begin{table}[H]\centering",r"\caption{"+title+"}",r"\small" if small else "",r"\begin{tabular}{"+spec+"}",r"\toprule"," & ".join(cols)+r"\\",r"\midrule",*[" & ".join(map(esc,r))+r"\\" for r in rows],r"\bottomrule",r"\end{tabular}",r"\end{table}",""])
 ctrls=["60+0","180+0","180+2","300+0","600+0","600+5"]
 models=["anchor_only","scalar_linear","local_scalar_linear","scalar_quadratic","stage_linear","stage_quadratic","nov_lookup"]
 names=["Control","Anchor","Shared","Local","Scalar Q.","Stage L.","Stage Q.","Lookup"]
