@@ -1,0 +1,89 @@
+name: Phase Q review manuscript build
+on:
+  push:
+    branches: [main]
+    paths: ['manuscript/phase_q/**', '.github/workflows/phase-q-manuscript.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          path: phase-p-source
+          sparse-checkout: phase-p-publication
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
+      - run: python -m pip install pillow
+      - name: Build manuscript and supplement from immutable checked results
+        run: |
+          set -euo pipefail
+          cd manuscript/phase_q
+          mkdir -p figures
+          cp ../../phase-p-source/phase-p-publication/figures/*.pdf figures/
+          cp ../../research_support/phase_o/frozen/control_specific_coefficients.csv coefficients.csv
+          python make_tables.py ../../phase-p-source/phase-p-publication/results tables.tex
+          for f in main supplement; do
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" > "$f-build.log"
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" >> "$f-build.log"
+            pdfinfo "$f.pdf"
+            pdftotext "$f.pdf" "$f.txt"
+          done
+          grep -q '461,813,095' main.txt
+          grep -q '15,620,421' main.txt
+          if grep -E 'There were undefined references|Citation .* undefined|Reference .* undefined' main.log supplement.log; then exit 1; fi
+          mkdir -p ../../phase-q-review/figures ../../phase-q-review/qa
+          cp main.pdf ../../phase-q-review/Chess_Skill_Dependent_Organization_Manuscript.pdf
+          cp supplement.pdf ../../phase-q-review/Chess_Skill_Dependent_Organization_Supplement.pdf
+          cp main.tex supplement.tex tables.tex make_tables.py coefficients.csv ../../phase-q-review/
+          cp figures/*.pdf ../../phase-q-review/figures/
+          grep -E 'Overfull|Underfull' main.log supplement.log > ../../phase-q-review/qa/layout_warnings.txt || true
+          for f in main supplement; do
+            pdftoppm -png -scale-to 720 "$f.pdf" "../../phase-q-review/qa/$f-page"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageOps,ImageDraw
+          d=Path('../../phase-q-review/qa')
+          for name in ['main','supplement']:
+              imgs=sorted(d.glob(name+'-page-*.png'))
+              for i in range(0,len(imgs),4):
+                  chunk=imgs[i:i+4]
+                  sheet=Image.new('RGB',(1050,1480),'#dddddd')
+                  for j,p in enumerate(chunk):
+                      im=Image.open(p).convert('RGB')
+                      im.thumbnail((510,710))
+                      x=(j%2)*525+(525-im.width)//2
+                      y=(j//2)*740+14
+                      sheet.paste(im,(x,y))
+                      ImageDraw.Draw(sheet).text((j%2*525+8,j//2*740+718),p.stem,fill='black')
+                  sheet.save(d/f'{name}-contact-{i//4+1}.jpg',quality=84)
+          PY
+          echo "Source result revision: 42a0631ee8bed2436a06eb22ab771ce2b2026807" > ../../phase-q-review/qa/source.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-q-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            phase-q-review/
+            manuscript/phase_q/*-build.log
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Preserve draft PDFs, sources, charts, and QA on a separate branch
+        run: |
+          set -euo pipefail
+          branch="phase-q-review-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add phase-q-review/
+          git commit -m "Build Phase Q review manuscript and supplement from locked Phase P results"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Draft package: https://github.com/$GITHUB_REPOSITORY/tree/$branch/phase-q-review" >> "$GITHUB_STEP_SUMMARY"

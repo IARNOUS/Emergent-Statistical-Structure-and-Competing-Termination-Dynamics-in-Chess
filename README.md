@@ -2,7 +2,7 @@
 
 An empirical complexity-science investigation of population-level rating response, duration and competing termination categories in online chess. Large-scale analysis, reproducibility checks and model development using the Lichess open database.
 
-## Research status — December 18, 2026
+## Research status — December 19, 2026
 
 - **A. Replication:** November extraction and central descriptive/fit replication complete (95,146,393 raw games; a 28-game strict-vs-half-open cutoff difference internally reconciled in Phase K).
 - **B. Model development:** discovery model A selected; alternatives and negative results preserved.
@@ -15,7 +15,9 @@ An empirical complexity-science investigation of population-level rating respons
 
 - **O. Skill-dependent organization:** [completed dependence audit](research_support/phase_o/COMPLETION_REPORT.md): 67,251,306 selected gradient games across the four historical archives; all four paired pooled gradient gates pass, with 47/48 control/channel expected point-estimate signs. [Frozen December acceptance lock](research_support/phase_o/frozen/DECEMBER_ACCEPTANCE_LOCK.md) remains unchanged; the [Phase P historical holdout substitution](research_support/phase_p/LOCK.md) is frozen.
 
-- **P. Untouched historical holdout:** [frozen protocol](research_support/phase_p/LOCK.md) and [active validation](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170). The 2025-09 archive contains 87,049,890 raw games; actual reconciled totals and gate verdicts pending. [Publication consolidation and decision plan](docs/PUBLICATION_PLAN_V3.md). A separate aggregate-only report workflow preserves all checked outputs, figures and unfavorable results on an immutable result branch after validation completes. No primary estimand, model, prediction or acceptance threshold changed.
+- **P. Untouched historical holdout:** [frozen protocol](research_support/phase_p/LOCK.md) and [completed validation](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170). Independently reconciled 87,049,890 raw games; both locked gates pass, with 15,620,421 eligible gradient games and fixed sensitivity reporting complete. [Permanent aggregate report and figures](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/42a0631ee8bed2436a06eb22ab771ce2b2026807/phase-p-publication). [Publication consolidation and decision plan](docs/PUBLICATION_PLAN_V3.md). A separate aggregate-only report workflow preserves all checked outputs, figures and unfavorable results on an immutable result branch after validation completes. No primary estimand, model, prediction or acceptance threshold changed.
+
+- **Q. Publication consolidation:** [review manuscript source](manuscript/phase_q/main.tex), [supplement](manuscript/phase_q/supplement.tex), and [handoff checklist](docs/PHASE_Q_REVIEW_HANDOFF.md). GitHub builds the review PDFs from the immutable holdout result revision. Independent review and author declarations pending.
 
 ## Research archive
 
@@ -31,7 +33,7 @@ See [staged archive](docs/STAGED_ARCHIVE.md), [checkpointing](docs/CHECKPOINTS.m
 
 ## Data and attribution
 
-[Lichess open database](https://database.lichess.org/) (CC0). This repository is public. Retrospective held-month evaluation is complete; January historical transfer and September/January outcome-contrast/player sensitivity diagnostics are complete; Phase K directional composition uncertainty replay is complete in September and January. TV remains descriptive; the locked September 2025 holdout is running for the Phase N/O direction. December 2026 can be evaluated later. No claim of established novelty, causal mechanism or a physical phase transition.
+[Lichess open database](https://database.lichess.org/) (CC0). This repository is public. Retrospective held-month evaluation is complete; January historical transfer and September/January outcome-contrast/player sensitivity diagnostics are complete; Phase K directional composition uncertainty replay is complete in September and January. TV remains descriptive; the locked September 2025 holdout is complete for the Phase N/O direction. December 2026 can be evaluated later. No claim of established novelty, causal mechanism or a physical phase transition.
 
 ## Documentation and visualization desk
 

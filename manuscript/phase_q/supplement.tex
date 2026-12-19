@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref,longtable}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{Supplementary information\\Skill-dependent organization of competing outcomes in online chess}
+\author{Timothy Van Ryn \and Ibrahim Arnous}
+\date{Working review version}
+\begin{document}\maketitle
+\section{Audit trail and frozen criteria}
+The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/main/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream independently matched all signed-cell counts and the public raw-game total. Player identifiers are not included in the public outputs.
+
+\noindent Frozen SHA-256 checks (split across lines for readability):
+\begin{quote}\small\ttfamily
+Board table: 57e6440c10036434095d1d24ec11c2aad\\0a9834c7f56f73bc0b49542d329f107\\
+Local comparator: a65a91d4b4b2bfbd87fe3d62897c39acf\\56f9c050340b4042a6477170f7beb60\\
+Gradient contrast: ba7a3cf028622f6877e16e4db0e946b93\\a791966f11cf11b62adee8d6bdfbc2b
+\end{quote}
+\section{Aggregate counts, baseline comparisons and diagnostics}
+The generated tables below read the original aggregate result CSV files. They do not refit the models or modify acceptance criteria. TV and KL are stage-mass weighted within groups and averaged equally across seven non-anchor bands and six controls. For gradient tests, individual intervals are descriptive marginal intervals; only the two pooled intervals constitute the Bonferroni family. Alternate window and pairing checks are descriptive. Incomplete groups are exposed as counts of completed controls, not removed from the primary support.
+\input{tables.tex}
+\section{Reproduction and limitations}
+The original frozen coefficient and prediction CSVs, all 294 group/model scores, 12 control-level estimates and pooled covariance, the full fixed-window and cause-level sensitivity grid, historical deviations, player-split diagnostics and compressed aggregate histogram are preserved in the result branch. The aggregate counts do not constitute independent games. Dyadic inference invokes dependence through shared endpoints; it does not guarantee coverage under unrestricted dependence, and archived months may share players. The target data were not used to estimate primary predictions or to choose windows, but the development archives were used repeatedly. Earlier A--K analyses and unsuccessful alternatives are archived separately rather than interpreted as new independent tests. The study does not identify a causal clock or decision mechanism and does not claim generality beyond the fixed near-equal rating support and platform.
+\end{document}
