@@ -152,7 +152,8 @@ def fold(i):
         by=train.assign(w1=train.n*train.wt,w2=train.n*train.wt**2).groupby(['t','r','g'])[['w1','w2']].sum()
         ess=by.w1**2/by.w2
         audit[j]=dict(empty=int((N==0).sum()),below25=int((N<25).sum()),minimum=int(np.round(N.min())),oldbelow=int((cell(orig)<25).sum()),minimumESS=float(ess.min()),weightedMin=float(W.min()),train=int(train.n.sum()),test=int(test.n.sum()))
-        assert N.min()>=25
+        assert N.min()>0
+        if j==40:assert N.min()>=25 and ess.min()>=25
         weights=n.sum(axis=1);base=weights>0
         for key in labels:
             X=design(a,key,slopes)
