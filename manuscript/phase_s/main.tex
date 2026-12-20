@@ -15,7 +15,7 @@
 \maketitle
 \begin{center}\small The authors contributed equally. Affiliations and corresponding author to be confirmed before submission.\end{center}
 \begin{abstract}
-How does a rating advantage translate into victory when a competition can end in different ways? We studied six time controls in five Lichess archives containing 461,813,095 rated games. We developed two statistical tests on four months and applied them without refitting to a previously unexamined historical month. Among 15,620,421 selected decisive games, we compared the association of rating difference with winning in games ending on moves 11--20 and 41--50. As mean rating rose, the late-minus-early response decreased for board endings and increased for clock endings. The difference between these gradients was 0.005961 in probability units per 100 points of rating gap and 100 points of mean rating (conservative 95\% interval 0.003249--0.008673). A shared rating coefficient also approximated the odds of nonmate versus checkmate endings across controls, although a flexible lookup was more accurate. Exploratory analyses then asked whether forecasts from positions and clocks could recover the population contrast. In 144,483 games still active after move 40, adding board information to ratings and clocks reduced next-window log loss by 12.3\%. Yet the fitted models failed to reproduce the aggregate separation. Explaining how this pattern arises remains an open problem.
+When does a rating advantage predict victory most strongly? We analyzed five Lichess archives containing 461,813,095 games. In a previously unexamined month, we compared 15,620,421 decisive games ending on moves 11--20 or 41--50. As mean rating increased, the difference between late and early sensitivity to rating advantage declined for board victories and rose for clock victories. The pooled separation was 0.00596 per 100 points of rating gap and 100 points of mean rating (conservative 95\% interval 0.00325--0.00867). Exploratory decomposition attributed 82\% of this contrast to early endings. The clock gradient exceeded the board gradient in all 30 month--control combinations. Allowing the rating response to vary jointly by skill, stage and ending largely recovered the aggregate pattern while misallocating it across stages. This discrepancy provides a test for models linking individual play to population outcomes.
 \end{abstract}
 \noindent\textbf{Keywords:} complex systems; competitive behavior; collective statistical structure; chess; skill; competing termination channels; dyadic dependence
 
@@ -50,6 +50,20 @@ Figure~\ref{fig:benchmark} illustrates the distinction. If White wins three game
 
 Chess advantage has correlated, non-Gaussian fluctuations~\cite{ribeiro}. Our benchmark isolates a restriction on the joint distribution of duration and winner. Heterogeneous drifts within rating bands, a clock that expires separately from the board process, or a decision to stop can all remove the restriction. Consequently a departure from the benchmark cannot identify any one of these mechanisms.
 
+\subsection{Competing endings in discrete time}
+For a fixed rating pair stratum and time control, index opportunities to finish by the recorded final ply $t$. A recorded result after the last move belongs to that ply. Let $h_{ky}(t)$ be the probability of stopping there by channel $k$ with winner $y$, conditional on reaching $t$. Include draws among the competing exits when calculating survival. For games of positive length,
+\[
+ S(t)=\prod_{u<t}\left(1-\sum_{e} h_e(u)\right),\qquad
+ F_{ky}(s)=\sum_{t\in s} S(t)h_{ky}(t),
+\]
+where $e$ runs over mutually exclusive recorded outcomes in the eligible population. These are identities for recorded duration, not estimates of the instant a clock expired. The White-win probability conditional on ending by channel $k$ in window $s$ is
+\[
+ q_{ks}=\frac{F_{kW}(s)}{F_{kW}(s)+F_{kB}(s)}
+ =\sum_{t\in s}\omega_{kt}\frac{h_{kW}(t)}{h_{kW}(t)+h_{kB}(t)},
+ \qquad \omega_{kt}\propto S(t)[h_{kW}(t)+h_{kB}(t)].
+\]
+Weights sum to one over times with positive exit mass. If the ratio of White to Black hazards is constant over time within each channel and stratum, then $q_{ks}$ is independent of the window. Even large changes in how often games end on the clock cannot alone break this restriction. Variation within strata can break it through selective survival even when every individual type has a constant ratio.
+
 To see what mixing does, fix the control, rating band and signed gap. Among decisive games in window $s$, let $\pi_{ks}$ be the share ending by channel $k$ and $p_{ks}$ the White-win probability within that channel. With $\Delta$ denoting late minus early and bars denoting two-window averages, the following identity holds exactly:
 \begin{equation}
  \Delta p=\sum_k\bar p_k\,\Delta\pi_k+
@@ -82,33 +96,9 @@ Let $R$ be the lower endpoint of the mean-rating band (width 200 points), and $g
 Model development examined duration distributions, joint ending models and category composition before choosing the two current estimands. The thresholds are analyst-selected practical tolerances, frozen before the held-out archive was opened, not population equivalence margins independently established from theory. Prior alternatives and unsuccessful diagnostics remain in the repository. No target fit is used for either primary decision.
 
 \section{First-order skill structure in board ending odds}
-For control $c$, rating band $R$, and signed gap $g$, let $N_{cRg}$ count positive-length eligible games. Let $B_{cRg,w,k}$ count board-decisive games in five-move window $w$ and category $k\in\{M,N\}$ (mate or nonmate). The ten evaluated windows are moves 6--10 through 51--55. Standardize gap composition before conditioning:
-\begin{equation}
- Q_{cRwk}=\frac18\sum_g\frac{B_{cRg,w,k}}{N_{cRg}},\qquad
- W_{cRw}=Q_{cRwM}+Q_{cRwN},\qquad
- p_{cRw}=\frac{Q_{cRwN}}{W_{cRw}}.
-\end{equation}
-All eight gap strata must be observed and each scored stage must have positive standardized board mass. The eight rating bands have lower endpoints 600 through 2000, giving 480 pregame strata across six controls. The probability $p$ is standardized and conditional, rather than a raw fraction, a cause-specific hazard or a pregame forecast. The holdout contains 55,277,893 positive-length eligible denominator records on these strata; 32,802,347 board endings fall in the scored windows, including the anchor band, and 25,560,742 are in the scored non-anchor groups.
+We first ask how often decisive board endings occur without checkmate. We standardize the eight signed gaps equally within control and rating band, using all eligible positive-length games as denominators. Ten five-move windows cover moves 6--55. November estimates anchor the nonmate log odds at the band starting at 1600 for each control and window. We add a linear term in mean rating, averaging slopes from the five other controls. This transfers only the slope. The implied odds multipliers per 100 points range from 1.1434 to 1.1515. The supplement details the estimation and 25,560,742 scored historical board endings outside the anchor.
 
-Training uses a half-count correction in the original 14-duration-bin, five-category joint table; the smoothed probability $\tilde p$ follows the same standardization and normalization. Let $a_{cw}=\operatorname{logit}\tilde p^{\rm Nov}_{c,1600,w}$ and $x_R=(R-1600)/500$. The November-fitted local slope minimizes equal-cell squared deviations of anchored smoothed log odds:
-\begin{equation}
- \hat\beta_c=\arg\min_b\sum_{R\ne1600,w}
- [\operatorname{logit}\tilde p^{\rm Nov}_{cRw}-a_{cw}-bx_R]^2.
-\end{equation}
-Define the shared slope $\hat\beta_{-c}=\frac15\sum_{d\ne c}\hat\beta_d$. The frozen shared prediction is
-\begin{equation}
- \hat p_{cRw}=\operatorname{logit}^{-1}(a_{cw}+\hat\beta_{-c}x_R).
- \label{eq:scalar}
-\end{equation}
-The anchor is learned from the target control in November; only its slope is held out of that control's estimation. The control-specific comparator uses $\hat\beta_c$ with exactly the same anchor and fitting objective. For a 100-point rating increase, fitted odds change by $\exp(\hat\beta_{-c}/5)$, not a constant change in probability. Six leave-control-out multipliers span 1.1434--1.1515; control-specific slopes are more heterogeneous. Target data do not select new coefficients.
-
-Define stage-weighted binary total variation (TV) error,
-\begin{equation}
- T_{cR}=\frac{\sum_w W_{cRw}|p_{cRw}-\hat p_{cRw}|}{\sum_w W_{cRw}},
- \qquad T=\frac1{42}\sum_{c,R\ne1600}T_{cR}.
-\end{equation}
-Stage weights are target standardized board mass and group weights are equal. Weighted binary Kullback--Leibler (KL) divergence is also reported. The locked gate requires shared error $S\le0.040$, sharing cost $S-T_{\rm local}\le0.010$, and lower shared error than the no-rating anchor in each control. These are practical thresholds, not confidence limits.
-
+We score the absolute probability error weighted by standardized board-ending mass across windows and averaged equally over 42 control--band combinations. We required mean error $S\le0.040$, at most 0.010 additional error over a local slope and improvement over the anchor alone for each control.
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{board_transfer.pdf}
 \caption{The shared slope improves on the anchor alone in all five archives. Lower values indicate better predictions. Panel B shows the extra error from sharing a slope across controls. Dashed lines mark the two prespecified ceilings. Shading identifies September 2025, the historical test. November 2026 supplied the fitted values.}
@@ -149,7 +139,7 @@ The frozen gate requires $G_B\le-0.001$, $G_C\ge0.001$, at least five of six exp
 
 Two accumulation passes reconcile the raw counts and both color outcome counts in each primary cell exactly. They share low-level PGN classification code, so this is an accounting and replay check, not independent semantic validation of the parser. All primary support requirements hold. The selected holdout cohort comprises 15,620,421 games, 1,173,128 distinct selected players and 15,013,952 unordered dyads. The pooled board gradient is $-0.00330818$ with interval $[-0.00425403,\allowbreak -0.00236232]$. The clock gradient is $+0.00265277$ with interval $[0.00088627,\allowbreak 0.00441927]$. Board signs are negative in six of six controls and clock signs positive in five of six. Both frozen gates pass, without refitting. The pooled dyadic standard errors are approximately 4\% greater than independent-game score standard errors for these contrasts.
 
-For an interpretable comparison, let $H=G_C-G_B$. The two frozen estimates imply $H=0.005961$. If both original intervals cover, then $H$ lies between the lower clock minus upper board bound and the upper clock minus lower board bound. The resulting conservative interval is $[0.003249,0.008673]$, inheriting nominal 95\% joint coverage under the same dyadic assumptions; it is a transformation of the original intervals, not an added acceptance test. Across the fitted mean-rating midpoint span of 900 to 2100, the linear trend in $D$ changes by $-0.03970$ for board endings and $+0.03183$ for clock endings (probability response per 100 signed rating points). These are fitted slope contrasts, not the predicted change in a player's absolute win probability. Equality of conditional winner probabilities across channels in every control/rating/gap/stage cell would force $H=0$; the observed separation is inconsistent with that simple descriptive equality, not with all clock-mediated explanations.
+For an interpretable comparison, let $H=G_C-G_B$. The two frozen estimates imply $H=0.005961$. If both original intervals cover, then $H$ lies between the lower clock minus upper board bound and the upper clock minus lower board bound. The resulting conservative interval is $[0.003249,0.008673]$, inheriting nominal 95\% joint coverage under the same dyadic assumptions; it is a transformation of the original intervals, not an added acceptance test. As an exploratory precision check, the archived dyadic covariance gives $\mathrm{SE}(H)=(V_{CC}+V_{BB}-2V_{CB})^{1/2}=0.0008854$, with marginal normal 95\% interval $[0.004226,0.007696]$. Across the fitted mean-rating midpoint span of 900 to 2100, the linear trend in $D$ changes by $-0.03970$ for board endings and $+0.03183$ for clock endings (probability response per 100 signed rating points). These are fitted slope contrasts, not the predicted change in a player's absolute win probability. Equality of conditional winner probabilities across channels in every control/rating/gap/stage cell would force $H=0$; the observed separation is inconsistent with that simple descriptive equality, not with all clock-mediated explanations.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{intervals.pdf}
@@ -161,6 +151,25 @@ For an interpretable comparison, let $H=G_C-G_B$. The two frozen estimates imply
 In Figure~\ref{fig:bands}, the board points decline fairly regularly, whereas the clock points fluctuate substantially around their upward trend. Figure~\ref{fig:pooled} shows the variation across months and time controls. Supplementary Figure~S1 gives the seven rating-band contrasts separately for each control. The 1+0 clock gradient is $+0.009795$, whereas the 10+5 clock gradient is $-0.002700$ with an interval including zero. Only two of six clock marginal intervals exclude zero positively, while five board intervals exclude zero negatively. The 1+0 estimate contributes 61.5\% of the sum of the six signed clock estimates; the descriptive mean of the other five remains positive (0.001224), but no new dependence-adjusted interval or acceptance decision is asserted for that subset. Across all five archives, 58/60 point estimates have expected signs, a descriptive count over correlated configurations, not an independence-based test.
 
 All fixed sensitivity diagnostics are reported: floor versus ceiling move count, three window pairs (6--15/36--45, 11--20/41--50 and 16--25/46--55), and five cause groupings. All 36 board gradients across these six specifications and six controls are negative; 28 of 36 clock gradients are positive. Earlier windows give four positive clock signs (both pairing rules); primary and later windows give five. Checkmate-only gradients are negative wherever support is complete, whereas nonmate-only trends are mixed and one control lacks sufficient support in each specification. These are descriptive checks, not additional adjusted significance tests. Same-half player partitions provide a diagnostic by estimating slopes separately in disjoint endpoint sets; target coefficients from this diagnostic are not used in primary prediction. The supplement retains all fixed comparisons, including unfavorable results.
+
+\subsection{Where the separation appears}
+In additional sensitivity checks, omitting one control at a time gives $H$ from 0.004432 to 0.006956. Removing the lowest or highest rating band gives 0.004183 or 0.007470, respectively. Removing both gives 0.005558. Across the three window pairs and two ply conventions the range is 0.004493--0.006184 (Supplementary Fig.~S2). In every one of 30 month--control combinations the clock gradient exceeds the board gradient (Fig.~\ref{fig:hmap}). This ordering persists even in the historical 10+5 games, where both estimates are negative. Shared players, related controls and prior inspection preclude treating these signs as independent replications.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{hmap.pdf}
+\caption{Clock minus board gradient in thousandths. A shows each estimate. B separates the contributions from early and late endings to the equal-control mean. Each pair sums to that month's separation. The last row is the historical test archive. All decompositions are exploratory.}
+\label{fig:hmap}
+\end{figure}
+
+Let $\mathcal L$ apply the signed-gap slope, the mean-rating slope and the equal-control average in Eq.~(\ref{eq:g}) and the preceding definition. Write $J_s=\mathcal L(q_{Cs}-q_{Bs})$. Then $H=J_L-J_E$. In September 2025, $-J_E=0.004880$ and $J_L=0.001081$. Thus 82\% of the fitted contrast comes from the difference already present among early endings. The early term is larger in every archive. This comparison concerns separate groups of games. It does not follow individual games through time.
+
+Can the changing frequencies of winners and endings account for this result? Within each decisive stratum let $u$ be the clock share, $p$ the White-win fraction and $\ell$ the log odds ratio linking White victory to a clock ending. With $\sigma$ the logistic function,
+\[
+ q_B=\sigma(b),\quad q_C=\sigma(b+\ell),\quad
+ (1-u)\sigma(b)+u\sigma(b+\ell)=p.
+\]
+For any finite $\ell$ the last expression increases continuously from zero to one with $b$, giving a unique solution for $0<p<1$. We therefore keep both observed margins in every cell and replace $\ell$ by its unweighted average across the eight signed gaps, leaving control, band and stage free. We separately average over stages or over rating bands. These are descriptive standardizations using the observed outcomes.
+
+In September 2025, the resulting $H$ values were $-0.000026$, $-0.000065$ and $-0.000076$, respectively. All three replacements left less than 2\% of the observed magnitude in every month. Under these replacements, variation of the margins alone contributes little. The operation explicitly removes variation from a quantity closely related to the target, so it localizes the association without explaining why players generate it.
 
 \section{Can forecasts of ongoing games recover the population pattern?}
 We returned to the four development months after the historical test. The analyses in this section are exploratory. We asked whether a model that forecasts the next ten moves well also reproduces the change in the rating response between early and late endings.
@@ -211,26 +220,48 @@ Direct profile transfer & 0.006183 & 0.00674 & 0.01484\\\bottomrule
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{forecasts.pdf}
-\caption{Better forecasts for individual games did not recover the population pattern. A shows log loss for predictions made after move 40. The full model adds forcing options and recent evaluation changes. B compares the full model's reconstructed separation $H$ with the full-month estimates. Lines pair the two values for each month and do not denote intervals.}
+\caption{The original forecast specification missed the population pattern. A shows log loss for predictions made after move 40. The original full model adds forcing options and recent evaluation changes. B compares the full model's reconstructed separation $H$ with the full-month estimates. Lines pair the two values for each month and do not denote intervals.}
 \label{fig:forecast}
 \end{figure}
 
 Figure~\ref{fig:forecast} shows the two tests side by side. Expanding coverage reduced both errors but did not recover the channel separation (Table~\ref{tab:landmark}). The sign of the small reconstructed contrast varied with the amount of pooling across gaps. Transferring the empirical profiles directly from the three other full months was much more accurate. That benchmark uses considerably more games and retains the very interaction we seek to explain. These are descriptive comparisons among previously inspected months.
 
+\subsection{Does a more flexible rating response recover the pattern?}
+The original forecasts restrict how the rating gap enters the six outcome logits. For each landmark we therefore added one raw gap slope per rating band and outcome, shared across controls. In four development folds the reconstructed mean $H$ rose from $-0.000255$ to $0.005408$, close to the observed $0.006167$. Mean late log loss changed little (1.11881 to 1.11894). Yet the root mean square error across the underlying responses rose from 0.0399 to 0.0535. The predicted late contribution was negative in all four folds, while the observed contribution was positive in all four. Pooling measured states across gaps left the fitted mean nearly unchanged. The model obtains the separation mainly through its explicit gap coefficients. See Supplementary Table~S2 for the simpler and more flexible specifications.
+
+\subsection{Which interaction matters in the full archive?}
+The landmark experiment samples ongoing games. We next fit a different model using all eligible decisive outcomes in the same windows. We condition on the eventual stage and channel, information unavailable to a forecaster. This isolates the statistical form of the winner association. The September 2025 data were already known when we designed this comparison. We fit coefficients on the four development archives only.
+
+Let $v=(r_R-15)/6$ denote centered mean rating on $[-1,1]$. We fit
+\[
+ \operatorname{logit}q_{cRgsk}=\alpha_{cRsk}+g(\beta_{csk}+v\,\gamma_{sk}).
+\]
+If $\gamma_{sk}=a_s+b_k$, the difference between the two channel slopes in $v$ is constant across stages on the logit scale. The corresponding probability contrast can still vary through the logistic transformation. We compare this restriction with four freely varying stage and channel coefficients, then replace $v\gamma_{sk}$ by a separate term for each band, stage and channel.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{reconstruction.pdf}
+\caption{Agreement on the total can conceal disagreement about timing. Left, predictions for September 2025 from models conditioned on the eventual stage and ending. Right, each total splits into the signed early and late contributions. The same axes apply to both panels.}
+\label{fig:parts}
+\end{figure}
+
+The additive model gave $H=-0.000038$. With a separate interaction for each stage and channel it rose to 0.007486. The fitted coefficients on $g$ per 100 points of mean rating changed by $+0.01245$ for early board endings and $-0.01803$ for early clock endings, in log odds. Late estimates were nearly equal ($+0.00700$ and $+0.00699$). Allowing nonlinear band dependence gave $H=0.006095$, within 2.3\% of the observed total. It assigned $0.006147$ to early endings and $-0.000052$ to late endings (Fig.~\ref{fig:parts}). The late estimate also fell short of the observed contribution in every development fold. The agreement on $H$ alone understates what remains unexplained.
+
 \section{Discussion}
+The strongest regularity is the ordering of the two gradients. Most of their separation is already visible among games ending on moves 11--20. An explanation focused entirely on the last moves of long games would miss this early difference. Even a model that reproduces the separation after conditioning on the ending can overstate the early contribution and miss the late one.
+
 The same rating difference can carry different information across the rating scale. In the lowest rating band the gap was more predictive of victory in late board endings than in early ones. At the highest band the relationship reversed. For clock endings the contrasts between those bands ran the other way. These averages summarize different populations of games. They do not imply that an individual player's advantage grows or decays as the game proceeds.
 
 The first-passage benchmark clarifies why the distinction matters. Fixed-drift competition with symmetric boundaries separates the odds of winning from the time of victory. With multiple endings, Eq.~(\ref{eq:mixing}) shows how a change in ending frequencies alone can alter the aggregate association. Our channel-specific results add a further constraint on candidate explanations. A model must also account for how the associations within those channels differ across rating levels. The simple board-odds approximation captures one aspect of composition, but it cannot supply those conditional winner probabilities.
 
 A second distinction concerns emergence. The observed aggregate pattern is reproducible under a fixed analysis. To explain how it arises from individual interactions, one would also need to generate the distribution of positions and remaining time reached by different players. Our landmark analysis takes these distributions from observed games. Selection into a duration and ending channel, calibration differences among rating pools, unmeasured position features, and the interaction between a clock and alternating turns can all contribute. None of the comparisons uniquely identifies a decision rule.
 
-The board and clock results have different degrees of stability. In particular, the pooled clock gradient depends more on time control and window choice. Games on one platform can share players across months, and the historical evaluation cannot establish transfer to other platforms. Our dependence estimates allow correlation through shared players subject to the stated assumptions. The exploratory models have no corresponding uncertainty intervals. Their training samples cover only portions of each month, and shallow engine evaluations can change substantially with search budget.
+The board and clock results have different degrees of stability. In particular, the pooled clock gradient depends more on time control and window choice. Games on one platform can share players across months, and the historical evaluation cannot establish transfer to other platforms. Our dependence estimates allow correlation through shared players subject to the stated assumptions. The exploratory model comparisons have no corresponding uncertainty intervals. Their training samples cover only portions of each month, and shallow engine evaluations can change substantially with search budget.
 
 \section{Conclusion}
-In online chess the relationship between rating advantage and victory depends jointly on the competitive level, game length and way the game ends. A simple rating coefficient approximates how board endings are distributed. A separate, historically validated contrast shows how their winners differ from clock winners. These measurements supply quantitative tests for models that aim to explain how individual play produces population-level organization.
+In online chess the relationship between rating advantage and victory depends jointly on the competitive level, game length and way the game ends. A simple rating coefficient approximates how board endings are distributed. The historical test establishes a difference in how rating predicts board and clock victories. Exploratory fits localize most of the separation to early endings. The smaller late contribution remains poorly reconstructed. These measurements supply quantitative tests for models that aim to explain how individual play produces population-level organization.
 
 \section*{Data and code availability}
-Lichess archives are available at \url{https://database.lichess.org/}. Code, frozen criteria, aggregate outputs, provenance and unsuccessful diagnostics are in the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess}{project repository} and the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{holdout result branch}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-expanded/research_support/phase_s_expanded/}{landmark analysis} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-expanded-score-50681472495-1/report}{expanded results} are archived separately. Individual identifiers used for dependence calculations were temporary runner intermediates and are not redistributed. Author declarations, ethics applicability, funding and conflict statements require final confirmation before submission.
+Lichess archives are available at \url{https://database.lichess.org/}. Code, frozen criteria, aggregate outputs, provenance and unsuccessful diagnostics are in the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess}{project repository} and the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{holdout result branch}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-expanded/research_support/phase_s_expanded/}{landmark analysis} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-expanded-score-50681472495-1/report}{expanded results} are archived separately. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-visual-review/research_support/phase_t}{additional analyses} use the same archives. Their fold estimates, sensitivity data and plotting code accompany the draft. Individual identifiers used for dependence calculations were temporary runner intermediates and are not redistributed. Author declarations, ethics applicability, funding and conflict statements require final confirmation before submission.
 
 \begin{thebibliography}{99}
 \bibitem{ribeiro} H. V. Ribeiro, R. S. Mendes, E. K. Lenzi, M. del Castillo-Mussot and L. A. N. Amaral. Move-by-move dynamics of the advantage in chess matches reveals population-level learning of the game. \emph{PLoS ONE} \textbf{8}, e54165 (2013). \href{https://doi.org/10.1371/journal.pone.0054165}{doi:10.1371/journal.pone.0054165}.
