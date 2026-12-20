@@ -1,0 +1,35 @@
+name: Phase T matched margins
+on:
+  push:
+    branches: [phase-s-visual-review]
+    paths: ['.github/workflows/phase-t-margins.yml','research_support/phase_t/margins.py']
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy pandas==2.3.3
+      - name: Retrieve versioned counts and fit
+        env:
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 12257b2db91887a11ba97fc86765974d1b8a4b25
+          git restore --source=FETCH_HEAD -- estimates
+          git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          git restore --source=FETCH_HEAD -- phase-p-publication
+          python research_support/phase_t/margins.py phase-p-publication
+          pip freeze > report/environment.txt
+          git switch -c phase-t-margins-$GITHUB_RUN_ID
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f report/margins.csv report/environment.txt
+          git commit -m "Archive exploratory matched margins for all five months"
+          git push origin HEAD
