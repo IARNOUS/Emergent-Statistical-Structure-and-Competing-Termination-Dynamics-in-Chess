@@ -102,7 +102,20 @@ def evaluate(m,h,tr,u,coverage):
     preA=response(pre(test))
     info.update(coverage=coverage[m],pre=preA.tolist(),preQ=(preA@z/84).tolist(),pace=pace(u[m]))
     models={'calendar':target(train)}
-    for states,cal,name in [(False,False,'flat'),(False,True,'scale'),(True,False,'clock'),(True,True,'both')]:
+    outside=train.copy();outside[:,:,:,[1,4],:]=0
+    models['outside']=reconstruct(outside,prefix,True,True)
+    # Independent score check against registered contrasts.
+    previous=np.array([[-0.0021414017626514067,0.009068288501249055,-0.00465042478413087,0.0007884976281759791,-0.002918574806898595,0.0014363071130954717,-0.003212921940791185,0.0013638923975464179,-0.002324429820699362,0.00402094888041878,-0.0027103778965799612,0.003217739633131037,-0.0029930218352918966,0.0033159456922694573],[-0.005621088329745023,0.00906296716557466,-0.0030407324888745754,0.000933256347509152,-0.0026583526205917404,0.000603770042132851,-0.003269071321454861,0.0000672551972420287,-0.0029700551181383924,0.005113970668498625,-0.0028431058834315695,0.0049981155317935875,-0.0034004009603726937,0.0034632224921251503],[-0.003658370327234704,0.008248671224008125,-0.003733714795263422,0.0010302772410867595,-0.001809842262638273,0.0010607284904812116,-0.0031405217976977137,0.0034955726199890416,-0.0023452943341552967,-0.0010559142524453422,-0.0011680816183268442,0.0031700627176124863,-0.002642637522552709,0.0026582330067887136],[-0.002722508718364455,0.00839821930313419,-0.004444337952570409,0.0010829528920750578,-0.002775982897315213,0.0025169537721857326,-0.0029343714174123754,0.0011582726456747568,-0.002616075373308194,0.0018861657841830037,-0.004337927049216409,0.0022927576595580083,-0.003305200568031176,0.002889220342801792]])[m]
+    assert np.max(abs(np.array(info['control']).flatten()-previous[:12]))<1e-10
+    assert abs(info['clock']-previous[-1])<1e-10 and abs(info['board']-previous[-2])<1e-10
+    # Compare prefix with the full-month ending shares on identical support.
+    z=tr[m][...,6:10].reshape(D+(5,6,2,2)).sum(axis=(4,6))
+    f=test[...,:4].reshape(D+(5,2,2)).sum(axis=-1)
+    info['sampleShares']=[]
+    for u0 in [z,f]:
+        mass=u0[:,:,:,[1,4],:].sum(axis=(1,2))
+        info['sampleShares'].append((mass[...,1]/mass.sum(axis=-1)).tolist())
+    for states,cal,name in [(False,False,'flat'),(False,True,'scale'),(True,False,'states'),(True,True,'both')]:
         models[name]=reconstruct(train,prefix,states,cal)
     for l in [25,800]:
         models['both'+str(l)]=reconstruct(train,prefix,True,True,l)
@@ -127,6 +140,6 @@ with (out/'summary.csv').open('w') as f:
  w=csv.writer(f)
  w.writerow(['month','model','B','C','H','earlyBoardQ','lateBoardQ','boardRMSE','clockRMSE'])
  for m in months:
-  for name in ['observed','calendar','flat','scale','clock','both','both25','both800','proportional']:
+  for name in ['observed','calendar','flat','scale','states','both','both25','both800','outside','proportional']:
    d=r[m] if name=='observed' else r[m][name]
-   w.writerow([m,name,d['board'],d['clock'],d['H'],d['q'][0][0],d['q'][1][0],*d.get('rmse',['',''])])
+   w.writerow([m,name,d['board'],d['states'],d['H'],d['q'][0][0],d['q'][1][0],*d.get('rmse',['',''])])
