@@ -1,0 +1,45 @@
+name: Phase T dyadic robustness replay
+on:
+  push:
+    branches: [phase-s-visual-review]
+    paths: ['.github/workflows/phase-t-dyads.yml']
+permissions:
+  contents: write
+jobs:
+  replay:
+    timeout-minutes: 355
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas numpy requests
+      - name: Replay verified compressed stream and retain aggregate contrasts only
+        env:
+          OPENBLAS_NUM_THREADS: 1
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          mkdir "$work/spool"
+          git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          git show FETCH_HEAD:phase-p-publication/results/provenance/stream.sha256 > "$work/expected"
+          sed -e 's/if(j<0)return;/if(t<6||t>56)return;/' -e 's/8+gap)\*2+j)/8+gap))/' -e 's/g.result=="1-0"),0};/g.result=="1-0"),uint8_t(g.plies)};/' research_support/phase_o/gradient_extract.cpp > "$work/scan.cpp"
+          grep -F 'int k=(((band-800)/200*8+gap))*2+causeid;' "$work/scan.cpp"
+          grep -F 'uint8_t(g.plies)' "$work/scan.cpp"
+          g++ -std=c++17 -O3 -Iresearch_support/phase_o "$work/scan.cpp" -o "$work/scan"
+          python src/range_archive.py plan --plan "$work/plan.json" --url https://database.lichess.org/standard/lichess_db_standard_rated_2025-09.pgn.zst
+          mkfifo "$work/hash"
+          sha256sum < "$work/hash" > "$work/actual" &
+          pid=$!
+          python research_support/phase_p/spool.py stream "$work/plan.json" "$work/spool" | tee "$work/hash" | zstd -dc | "$work/scan" "$work"
+          wait "$pid"
+          cmp "$work/actual" "$work/expected"
+          python research_support/phase_t/dyads.py "$work"
+          git switch -c phase-t-dyads-$GITHUB_RUN_ID
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f robust.csv
+          git commit -m "Archive only aggregate dyadic sensitivity estimates"
+          git push origin HEAD
