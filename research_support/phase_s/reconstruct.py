@@ -109,10 +109,10 @@ def evaluate(m,h,tr,u,coverage):
     assert np.max(abs(np.array(info['control']).flatten()-previous[:12]))<1e-10
     assert abs(info['clock']-previous[-1])<1e-10 and abs(info['board']-previous[-2])<1e-10
     # Compare prefix with the full-month ending shares on identical support.
-    z=tr[m][...,6:10].reshape(D+(5,6,2,2)).sum(axis=(4,6))
+    prefix_mass=tr[m][...,6:10].reshape(D+(5,6,2,2)).sum(axis=(4,6))
     f=test[...,:4].reshape(D+(5,2,2)).sum(axis=-1)
     info['sampleShares']=[]
-    for u0 in [z,f]:
+    for u0 in [prefix_mass,f]:
         mass=u0[:,:,:,[1,4],:].sum(axis=(1,2))
         info['sampleShares'].append((mass[...,1]/mass.sum(axis=-1)).tolist())
     for states,cal,name in [(False,False,'flat'),(False,True,'scale'),(True,False,'states'),(True,True,'both')]:
