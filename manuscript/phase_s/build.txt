@@ -1,1 +1,1 @@
-Expanded review draft, final layout check.
+Visual review. Rebuild plots from pinned data and verify text and layout.
