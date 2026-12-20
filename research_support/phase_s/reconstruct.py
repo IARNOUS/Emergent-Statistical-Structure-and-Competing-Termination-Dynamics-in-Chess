@@ -142,4 +142,4 @@ with (out/'summary.csv').open('w') as f:
  for m in months:
   for name in ['observed','calendar','flat','scale','states','both','both25','both800','outside','proportional']:
    d=r[m] if name=='observed' else r[m][name]
-   w.writerow([m,name,d['board'],d['states'],d['H'],d['q'][0][0],d['q'][1][0],*d.get('rmse',['',''])])
+   w.writerow([m,name,d['board'],d['clock'],d['H'],d['q'][0][0],d['q'][1][0],*d.get('rmse',['',''])])
