@@ -222,7 +222,11 @@ for src,models in [('linear',['plain','linearonly','linear','curve']),('models',
    name=dict(plain='Raw ratings',linearonly='Raw ratings + linear',linear='Full + linear',curve='Full + quadratic',full='Original full',band='Full + bands',time='Then clocks',state='Then position',local='Then control')[model]
    if model=='local':name+=' ($\\lambda='+r['penalty']+'$)'
    tab.append(name+' & '+cells(r,['early','late','total'],1000)+' & '+cells(r,['loss10','loss40','rmse'],1,5)+br)
-tx('variants',tab)
+tx('variants',[r"""\begin{tabular}{lrrrrrr}\toprule
+Specification & Early & Late & $H$ & Loss 10 & Loss 40 & RMSE\\\midrule
+Observed &5.048&1.119&6.167&---&---&---\\
+"""]+tab+[r"""
+\bottomrule\end{tabular}"""])
 tx('margins',[r'\begin{table}[H]\centering\small\caption{Separation in thousandths after replacing the log odds ratio by its mean along one dimension at a time.}\begin{tabular}{lrrrrrr}\toprule Month & Early & Late & Total & Gap & Stage & Band\\\midrule']+[l+' & '+cells(r,['early','late','H','gap','stage','band'],1000)+br for l,r in zip(labels,marg)]+[r'\bottomrule\end{tabular}\end{table}'])
 ctab=[r'The intercept varies by control, band, stage and channel. The baseline gap coefficient varies by control, stage and channel. Shared adds a common linear gap by rating interaction. Additive allows separate stage and channel modifications to that interaction. The last two models allow a distinct linear or categorical rating dependence in each stage and channel. We maximize game-weighted binomial likelihood on the training counts. The categorical design has redundant columns, so we use fitted probabilities only. Loss conditions on stage and ending and is not comparable with six-outcome forecast loss.',
 r'\begin{table}[H]\centering\small\caption{Conditional models. Contrasts in thousandths. Development rows average four held-month evaluations. Historical rows use a single fit on all development months. RMSE averages over control, band, stage and channel within a month.}\begin{tabular}{lrrrrr}\toprule Specification & Early & Late & Total & Loss & RMSE\\\midrule']
