@@ -1,0 +1,15 @@
+The intercept varies by control, band, stage and channel. The baseline gap coefficient varies by control, stage and channel. Shared adds a common linear gap by rating interaction. Additive allows separate stage and channel modifications to that interaction. The last two models allow a distinct linear or categorical rating dependence in each stage and channel. We maximize game-weighted binomial likelihood on the training counts. The categorical design has redundant columns, so we use fitted probabilities only. Loss conditions on stage and ending and is not comparable with six-outcome forecast loss.
+\begin{table}[H]\centering\small\caption{Conditional models. Contrasts in thousandths. Development rows average four held-month evaluations. Historical rows use a single fit on all development months. RMSE averages over control, band, stage and channel within a month.}\begin{tabular}{lrrrrr}\toprule Specification & Early & Late & Total & Loss & RMSE\\\midrule
+\multicolumn{6}{l}{Development}\\
+Baseline & -0.037 & 0.004 & -0.033 & 0.689171 & 0.020213\\
+Shared & -0.060 & 0.019 & -0.041 & 0.689158 & 0.020739\\
+Additive & 2.940 & -2.978 & -0.038 & 0.689152 & 0.020121\\
+Stage by channel & 7.474 & 0.012 & 7.486 & 0.689143 & 0.019814\\
+Band by stage by channel & 6.149 & -0.054 & 6.095 & 0.689100 & 0.012960\\
+\multicolumn{6}{l}{September 2025}\\
+Baseline & -0.037 & 0.004 & -0.033 & 0.689382 & 0.020940\\
+Shared & -0.060 & 0.019 & -0.041 & 0.689369 & 0.021541\\
+Additive & 2.938 & -2.976 & -0.038 & 0.689362 & 0.020804\\
+Stage by channel & 7.472 & 0.014 & 7.486 & 0.689352 & 0.020364\\
+Band by stage by channel & 6.147 & -0.052 & 6.095 & 0.689311 & 0.014479\\
+\bottomrule\end{tabular}\end{table}
