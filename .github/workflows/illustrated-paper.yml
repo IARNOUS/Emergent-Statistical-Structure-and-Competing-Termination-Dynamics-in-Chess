@@ -1,4 +1,4 @@
-name: Illustrated chess manuscript
+name: Illustrated chess manuscript with Phase T
 on:
   push:
     branches: [phase-s-visual-review]
@@ -32,6 +32,20 @@ jobs:
           git show FETCH_HEAD:report/results.json > expanded.json
           git fetch --depth=1 origin 1a809576f8865d1ba639859014c7eaf96491a813
           git show FETCH_HEAD:report/results.json > development.json
+          git fetch --depth=1 origin bc149e859ed0e853cf0c26aff9b9903e1848ccb9
+          git show FETCH_HEAD:report/means.csv > models-means.csv
+          git show FETCH_HEAD:report/fits.csv > models-fits.csv
+          git fetch --depth=1 origin 059a30e7b150717898a2b06624c38ac732cfc393
+          git show FETCH_HEAD:report/means.csv > linear-means.csv
+          git show FETCH_HEAD:report/fits.csv > linear-fits.csv
+          git fetch --depth=1 origin dcfef1ac2c4fdc65e4e5a66e4d6edd9d74fbfe43
+          git show FETCH_HEAD:report/margins.csv > margins.csv
+          git fetch --depth=1 origin e82b39c7f585611a05c5166b1d73bdc2b78e9b43
+          git show FETCH_HEAD:report/conditional.csv > conditional.csv
+          if git ls-remote --exit-code origin refs/heads/phase-t-dyads-50684268502 > /dev/null; then
+            git fetch --depth=1 origin phase-t-dyads-50684268502
+            git show FETCH_HEAD:robust.csv > robust.csv
+          fi
           python plot_results.py ../../phase-p-source/phase-p-publication expanded.json development.json
           cp ../../research_support/phase_o/frozen/control_specific_coefficients.csv coefficients.csv
           python make_tables.py ../../phase-p-source/phase-p-publication/results tables.tex
@@ -48,6 +62,7 @@ jobs:
           cp main.pdf ../../phase-s-illustrated/Chess_Skill_Dependent_Organization_Manuscript.pdf
           cp supplement.pdf ../../phase-s-illustrated/Chess_Skill_Dependent_Organization_Supplement.pdf
           cp main.tex supplement.tex tables.tex make_tables.py coefficients.csv ../../phase-s-illustrated/
+          cp *.tex *.csv ../../phase-s-illustrated/
           cp plot_results.py expanded.json development.json ../../phase-s-illustrated/
           cp figures/*.png figures/*.pdf ../../phase-s-illustrated/figures/
           grep -E 'Overfull|Underfull' main.log supplement.log > ../../phase-s-illustrated/qa/layout_warnings.txt || true
