@@ -134,11 +134,7 @@ Each landmark has its own six-outcome coefficient matrix. Write $v=(r_R-15)/6$ s
 
 \begin{table}[H]\centering\small
 \caption{Mean across four monthly folds. The two signed contributions sum to $H$ before rounding. All three contrast columns are in thousandths. Loss is per game at the indicated landmark. RMSE is the mean across folds of the root mean square error across 168 control, band, window and channel responses in probability units. Lower loss and lower RMSE are better.}
-\begin{tabular}{lrrrrrr}\toprule
-Specification & Early & Late & $H$ & Loss 10 & Loss 40 & RMSE\\\midrule
-Observed &5.048&1.119&6.167&---&---&---\\
 \input{variants.tex}
-\bottomrule\end{tabular}
 \end{table}
 For the band model we standardized the training distribution of observed positions and clock states across the eight gaps within each control, band and landmark. This keeps the fitted response to gap and removes differences in state composition across gaps. Mean $H$ changed from 0.005408 to 0.005414. Conversely, averaging the two central-gap prediction vectors at each state and applying that same vector to all gaps, while retaining gap-specific state frequencies, gave $-0.000020$. The latter term ranged from $-0.000884$ to $+0.000698$ across months. Its small average can mask cancellation. The two operations act on fitted probabilities before conditioning on decisive exits. Their effects need not add. Neither operation intervenes on players.
 
