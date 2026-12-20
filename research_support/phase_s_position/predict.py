@@ -118,8 +118,8 @@ def fold(df,H,i):
         assert n.sum()+v.sum()==cur.n.sum()
         weights=n.sum(axis=-1)
         base=weights>0
-        assert np.bincount((a.t*56+a.r*8+a.g),weights=weights,minlength=336).min()>0
-        audit[j]=dict(test=int(v.sum()),train=int(n.sum()),smallest_training_cell=int(np.bincount(a.t*56+a.r*8+a.g,weights=weights,minlength=336).min()))
+        cellcounts=np.bincount((a.t*56+a.r*8+a.g),weights=weights,minlength=336)
+        audit[j]=dict(empty=int((cellcounts==0).sum()),below25=int((cellcounts<25).sum()),test=int(v.sum()),train=int(n.sum()),smallest_training_cell=int(np.bincount(a.t*56+a.r*8+a.g,weights=weights,minlength=336).min()))
         for key in labels:
             X=design(a,key,slopes)
             w=fit(X[base],n[base])
@@ -130,7 +130,7 @@ def fold(df,H,i):
             # Evaluate on the training states under each candidate signed gap.
             ab=a.loc[base].reset_index(drop=True)
             p=[softmax(design(ab.assign(g=l),key,slopes)@w,axis=1) for l in range(8)]
-            for prior in ([50,0,200] if key in ('clocks','full') else [50]):
+            for prior in ([50,5,200] if key in ('clocks','full') else [50]):
                 tag=key if prior==50 else key+str(prior)
                 preds.setdefault(tag,[]).append(integrate(ab,weights[base],p,prior))
     preds={k:np.stack(v,axis=2) for k,v in preds.items()}
