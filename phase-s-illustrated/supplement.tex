@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref,longtable,float}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{Supplementary information\\Opposing skill gradients in chess victories on the board and on the clock}
+\author{Timothy Van Ryn \and Ibrahim Arnous}
+\date{Working review version}
+\graphicspath{{figures/}}
+\begin{document}\maketitle
+\section{Audit trail and frozen criteria}
+The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/main/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
+
+\noindent Frozen SHA-256 checks (split across lines for readability):
+\begin{quote}\small\ttfamily
+Board table: 57e6440c10036434095d1d24ec11c2aad\\0a9834c7f56f73bc0b49542d329f107\\
+Local comparator: a65a91d4b4b2bfbd87fe3d62897c39acf\\56f9c050340b4042a6477170f7beb60\\
+Gradient contrast: ba7a3cf028622f6877e16e4db0e946b93\\a791966f11cf11b62adee8d6bdfbc2b
+\end{quote}
+\section{Aggregate counts, baseline comparisons and diagnostics}
+The generated tables below read the original aggregate result CSV files. They do not refit the models or modify acceptance criteria. TV and KL are stage-mass weighted within groups and averaged equally across seven non-anchor bands and six controls. For gradient tests, individual intervals are descriptive marginal intervals; only the two pooled intervals constitute the Bonferroni family. Alternate window and pairing checks are descriptive. Incomplete groups are exposed as counts of completed controls, not removed from the primary support.
+\input{tables.tex}
+\section{Reproduction and limitations}
+The original frozen coefficient and prediction CSVs, all 294 group/model scores, 12 control-level estimates and pooled covariance, the full fixed-window and cause-level sensitivity grid, historical deviations, player-split diagnostics and compressed aggregate histogram are preserved in the result branch. The aggregate counts do not constitute independent games. Dyadic inference invokes dependence through shared endpoints; it does not guarantee coverage under unrestricted dependence, and archived months may share players. The target data were not used to estimate primary predictions or to choose windows, but the development archives were used repeatedly. Earlier A--K analyses and unsuccessful alternatives are archived separately rather than interpreted as new independent tests. The study does not identify a causal clock or decision mechanism and does not claim generality beyond the fixed near-equal rating support and platform.
+
+\clearpage
+\section{Exploratory reconstruction from preterminal positions}
+The following analyses were developed after review of the original results. No new observations from the historical test archive enter these fits. We use four development months and rotate the month left out for prediction. Calendar direction varies by fold. The folds share training months, and players may appear in multiple months.
+
+\subsection{Sampling and support}
+We used the first verified 512\,MiB compressed chunk in each archive for the original engine sample, selecting approximately one game in forty by a seeded random draw before checking eligibility or the presence of evaluation tags. Of 104,549 eligible games, 9,258 carried evaluation tags. We reconstructed the positions independently. We excluded 4,200 games that had ended by move 10 and 141 games with clock anomalies. This left 100,208 positions after move 10 and 28,134 positions after move 40. The late group is a subset of the early group in this first sample.
+
+The original late training folds had between one and three empty control--rating--gap cells among 336 cells, and 130--135 with fewer than 25 games. To improve coverage, we extended the frame to the first two verified chunks of each development archive. Among games still active after Black's 40th move, uniform reservoir sampling selected up to 110 games without replacement in each control--band--gap cell per month. Neither engine evaluations nor subsequent outcomes determined selection among eligible survivors. The two samples can overlap. The early analysis remains unchanged. All larger-sample counts refer to the replacement late sample alone.
+
+For each sampled game in stratum $h$ (including month), let $N_h$ be the number of eligible survivors and $n_h$ the number drawn. We use inverse inclusion weights $N_h/n_h$, normalized to average one separately in the training and scoring samples. A few records were dropped by subsequent quality checks. These weights correct the planned sampling rates, but cannot correct potential time-of-month bias, selective missingness or repeated participants. The within-cell effective size across training months is $(\sum_i w_i)^2/\sum_i w_i^2$. The minimum-size criterion concerns games still at risk across all outcomes in each training fold. It gives no guarantee on the count of any particular subsequent ending.
+
+\subsection{Position measurements and model}
+At each landmark, White is to play. Stockfish 17 evaluated the current position and the positions one and two plies earlier. Each search used one thread, 600 nodes and a cleared 1\,MiB hash. We capped scores at $\pm 1{,}200$ centipawns, mapping forced mates to the corresponding endpoint. We grouped scores from White's perspective at $-250,-60,60,250$ centipawns. We counted legal captures, checks or promotions for White, using three bins (0, 1--3, 4 or more). A separate binary indicator for each player records a deterioration of at least 100 centipawns on their previous move. The tactical count measures forcing options, and the score swings are noisy proxies for decision quality. Position strings omit repetition history.
+
+In the original sample we repeated searches at 3,600 nodes for every 25th eligible sampled record reaching a landmark. Among 4,000 early and 1,144 late positions, the two budgets agreed on 79.8\% and 89.8\% of position bands. Only 52.7\% of positive shallow-search error flags at either landmark were also positive at the larger budget. The larger search remains an imperfect reference.
+
+Balance state distinguishes which player leads by at least 10\% of the initial budget plus increments earned, or whether neither does. A second indicator records whether either balance is below one quarter of that budget. We fit separate multinomial logistic models at the two landmarks. Outcomes during the next ten moves are a board win or clock win by either color, draw, or continuation. The rating model uses control, rating band, their interaction, and the gap rescaled by the training band's pregame logit-score slope relative to its control mean, allowing a separate coefficient per control. The pregame score credits a draw as one half. Each fit minimizes summed negative log likelihood plus $5\|w\|^2/2$. Successive models add clock state and its control interaction, position band and its clock and control interactions, and forcing or error categories with their position interactions. The full model includes both additions. All models use identical samples within a comparison.
+
+\subsection{From forecasts to aggregate response}
+Let $Z$ denote the measured state and $X$ the control, rating band, gap and landmark. We integrate the predicted six-outcome vector over the training distribution of $Z$ conditional on $X$. Add 50 pseudo-observations drawn from the same control, band and landmark pooled across gaps. Within each ending channel, divide integrated White-win probability by integrated decisive probability. Apply the primary rating contrasts to these reconstructed ratios. This procedure supplies the two landmark distributions empirically. It does not simulate the path between them.
+
+We first substitute the enlarged late state distribution while keeping the fitted coefficients from the original sample. We then refit the same model specification using the enlarged late training sample. Both are evaluated on the enlarged late test sample. In sensitivity checks we use 0, 5 or 200 pseudo-observations at move 40 and keep the original 50 at move 10. All errors are exploratory point estimates. The primary dyadic intervals do not apply here.
+
+\begin{table}[H]\centering\small
+\caption{Expanded risk sets and reconstruction by held-out development month. The minimum is over 336 training groups. All $H$ estimates are multiplied by 1,000. The fixed fit reuses the original coefficients with expanded states. Refit uses the same model specification on the expanded sample.}
+\begin{tabular}{lrrrrr}\toprule
+Test month & Usable late & Minimum & Observed & Fixed & Refit\\\midrule
+January &36,235&74&6.309&$-1.358$&$-1.192$\\
+September &36,040&79&6.864&$-0.027$&0.266\\
+October &35,998&90&5.301&0.350&$-0.198$\\
+November &36,210&71&6.194&0.357&0.102\\\bottomrule
+\end{tabular}
+\end{table}
+
+The two-chunk frame contained 2,254,170 eligible survivors across four months. Of 145,098 sampled games from this frame, 144,483 passed quality checks. The minimum effective sample size across late training groups was 71. For late pooling strengths 0, 5, 50 and 200 the mean refitted $H$ values were respectively 0.000544, 0.000236, $-0.000255$ and $-0.000276$. None approached the observed development mean of 0.006167.
+
+\begin{table}[H]\centering\small
+\caption{Mean negative log probability of the observed next-window outcome. Lower is better. The two feature additions after position were evaluated separately before combination.}
+\begin{tabular}{lrr}\toprule
+Inputs & Move 10 & Move 40\\\midrule
+Ratings and control &0.59929&1.40711\\
+Add clocks &0.59554&1.27626\\
+Add position to clocks &0.57956&1.13024\\
+Position and forcing options &0.57874&1.12140\\
+Position and recent score changes &0.57878&1.12728\\
+All inputs &0.57801&1.11880\\\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Visual appendix}
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{holdout_rating_response.pdf}
+\caption{September 2025 test. Each point shows late minus early rating-gap response in percentage points per 100 signed rating points. The axes are shared across all six controls. The low final clock point in 10+5 contributes to the negative clock gradient in that control.}
+\label{fig:detail}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Development months. Rating-gap response in percentage points per 100 rating points. Pregame score includes draws. The other four columns describe White wins among decisive endings in the indicated channel and window. Entries average six controls and four development months equally.}
+\label{tab:profiles}
+\begin{tabular}{rrrrrr}\toprule
+ & & \multicolumn{2}{c}{Board} & \multicolumn{2}{c}{Clock}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Midpoint & Pregame & Early & Late & Early & Late\\\midrule
+900  &9.55&9.28&11.81&9.50&7.37\\
+1100 &7.89&7.37&9.45&6.91&6.70\\
+1300 &7.29&7.02&8.26&5.63&6.27\\
+1500 &6.98&6.86&7.81&4.26&5.78\\
+1700 &7.97&8.60&8.70&5.16&6.38\\
+1900 &9.21&10.47&10.06&5.35&7.45\\
+2100 &10.65&12.79&11.60&7.38&9.27\\\bottomrule
+\end{tabular}
+\end{table}
+\end{document}
