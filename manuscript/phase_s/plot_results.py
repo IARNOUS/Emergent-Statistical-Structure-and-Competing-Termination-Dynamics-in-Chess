@@ -168,3 +168,104 @@ for i,m in enumerate(months):
 aa[1].set(yticks=range(4),yticklabels=labels[:4],ylim=(3.5,-.5),xticks=[-2,0,2,4,6],xlim=(-2.2,7.5),xlabel='Clock − board gradient (H × 1,000)')
 aa[1].legend(handles=[line(green,'o','Model',''),line(ink,'D','Observed','')],loc='upper center',bbox_to_anchor=(.5,-.23),ncol=2,columnspacing=.8,handlelength=1,fontsize=8.5)
 save('forecasts',fig)
+
+# Phase T extensions
+def readcsv(path):
+ with open(path) as f:return list(csv.DictReader(f))
+marg=readcsv('margins.csv')
+mat=np.array([[sum((1 if e['cause']==kinds[1] else -1)*float(e['gradient']) for e in grad if e['month']==month and e['control']==ctrl) for ctrl in controls] for month in months+['holdout']])*1000
+assert np.all(mat>0)
+assert np.allclose(mat.mean(axis=1),[1000*float(v['H']) for v in marg])
+fig,(a,b)=plt.subplots(1,2,figsize=(6.85,2.45),gridspec_kw={'width_ratios':[1.52,1]})
+fig.subplots_adjust(wspace=.1)
+a.set_title('A   Separation by time control',pad=10)
+a.imshow(mat,cmap='Blues',aspect='auto',vmin=0,vmax=15)
+a.set(xticks=range(6),xticklabels=clabel,yticks=range(5),yticklabels=labels)
+for (i,j),val in np.ndenumerate(mat):
+ a.text(j,i,f'{val:.1f}',color='white' if val>8 else ink,va='center',ha='center',fontsize=8)
+a.axhline(3.5,color='white',lw=2.4)
+early,late=np.array([[float(v[k])*1000 for v in marg] for k in ['early','late']])
+b.set_title('B   Contributions to H',pad=10)
+b.barh(range(5),early,height=.56,color=green,label='Early')
+b.barh(range(5),late,left=early,height=.56,color='#e6a246',label='Late')
+b.set(ylim=(4.5,-.5),yticks=[],xticks=[0,2,4,6],xlim=(0,7.2))
+b.legend(ncol=2,loc='upper center',bbox_to_anchor=(.5,-.1),fontsize=8,handlelength=1)
+for i,v in enumerate(early):b.text(.2,i,f'{v/(v+late[i]):.0%} early',va='center',color='white',fontsize=8)
+save('hmap',fig)
+
+cond=readcsv('conditional.csv')
+names=['base','shared','additive','stage_channel','bands']
+labs=['Baseline','Shared','Additive','Stage by channel','Band by stage by channel']
+hist=[next(r for r in cond if r['month']=='holdout' and r['model']==k) for k in names]
+vals=np.array([[float(hist[0][k]) for k in ['H','early','late']]]+[[float(r[k]) for k in ['pred','predEarly','predLate']] for r in hist])*1000
+assert np.allclose(vals[:,0],vals[:,1]+vals[:,2])
+fig,(a,b)=plt.subplots(1,2,figsize=(6.8,2.6),sharex=True);fig.subplots_adjust(wspace=.09)
+for i,ax in enumerate([a,b]):
+ style(ax,['A   Total separation','B   Signed contributions'][i],'x')
+ ax.axvline(0,c=grey,lw=.9);ax.axhspan(-.45,.45,color='#edf3f6')
+ ax.set(xlim=(-3.6,8.2),xticks=[-3,0,3,6],yticks=np.arange(6),yticklabels=(['Observed']+labs if not i else []),ylim=(5.5,-.5),xlabel='Gradient × 1,000')
+a.scatter(vals[:,0],range(6),marker='D',color=ink,s=25,zorder=3)
+for j,(col,m) in enumerate([(green,'o'),('#c66315','s')]):
+ b.scatter(vals[:,j+1],np.arange(6)+(j-.5)*.21,marker=m,color=col,s=24,zorder=3)
+legend(fig,[line(green,'o','Early'),line('#c66315','s','Late')],-.18)
+save('reconstruction',fig)
+def tx(name,lines):
+ Path(name+'.tex').write_text('\n'.join(lines)+'\n')
+def cells(r,keys,mul=1,n=3):
+ return ' & '.join(f'{float(r[k])*mul:.{n}f}' for k in keys)
+br=r'\\'
+tab=[]
+for src,models in [('linear',['plain','linearonly','linear','curve']),('models',['full','band','time','state','local'])]:
+ for model in models:
+  for r in readcsv(src+'-means.csv'):
+   if r['model']!=model:continue
+   name=dict(plain='Raw ratings',linearonly='Raw ratings + linear',linear='Full + linear',curve='Full + quadratic',full='Original full',band='Full + bands',time='Then clocks',state='Then position',local='Then control')[model]
+   if model=='local':name+=' ($\\lambda='+r['penalty']+'$)'
+   tab.append(name+' & '+cells(r,['early','late','total'],1000)+' & '+cells(r,['loss10','loss40','rmse'],1,5)+br)
+tx('variants',tab)
+tx('margins',[r'\begin{table}[H]\centering\small\caption{Separation in thousandths after replacing the log odds ratio by its mean along one dimension at a time.}\begin{tabular}{lrrrrrr}\toprule Month & Early & Late & Total & Gap & Stage & Band\\\midrule']+[l+' & '+cells(r,['early','late','H','gap','stage','band'],1000)+br for l,r in zip(labels,marg)]+[r'\bottomrule\end{tabular}\end{table}'])
+ctab=[r'The intercept varies by control, band, stage and channel. The baseline gap coefficient varies by control, stage and channel. Shared adds a common linear gap by rating interaction. Additive allows separate stage and channel modifications to that interaction. The last two models allow a distinct linear or categorical rating dependence in each stage and channel. We maximize game-weighted binomial likelihood on the training counts. The categorical design has redundant columns, so we use fitted probabilities only. Loss conditions on stage and ending and is not comparable with six-outcome forecast loss.',
+r'\begin{table}[H]\centering\small\caption{Conditional models. Contrasts in thousandths. Development rows average four held-month evaluations. Historical rows use a single fit on all development months. RMSE averages over control, band, stage and channel within a month.}\begin{tabular}{lrrrrr}\toprule Specification & Early & Late & Total & Loss & RMSE\\\midrule']
+for h in [False,True]:
+ ctab.append(r'\multicolumn{6}{l}{'+('September 2025' if h else 'Development')+'}'+br)
+ for k,name in zip(names,labs):
+  sub=[r for r in cond if (r['month']=='holdout')==h and r['model']==k]
+  r={z:np.mean([float(v[z]) for v in sub]) for z in 'predEarly predLate pred loss rmse'.split()}
+  ctab.append(name+' & '+cells(r,['predEarly','predLate','pred'],1000)+' & '+cells(r,['loss','rmse'],1,6)+br)
+tx('conditional',ctab+[r'\bottomrule\end{tabular}\end{table}'])
+
+# All supporting points can be computed without participant identifiers.
+def slope(lo,spec,cset,bands):
+ y=np.array([[[float(v['delta']) for v in sorted(rows,key=lambda x:int(x['band'])) if v['cause']==k and v['pairing']==lo and v['spec']==spec and v['control']==c and int(v['band']) in bands] for c in cset] for k in kinds])
+ x=(np.array(bands)-np.mean(bands))/100
+ return (y[1]-y[0]).mean(axis=0)@x/(x@x)
+bands=list(range(800,2200,200))
+tests=[('primary','all','Original'),*[( 'primary',str(i),l) for i,l in enumerate(clabel)],*[('primary','omit'+str(i),'Omit '+l) for i,l in enumerate(clabel)],('earlier','all','Earlier'),('later','all','Later'),('earlier_floor','all','Earlier floor'),('primary_floor','all','Original floor'),('later_floor','all','Later floor'),('no_low','all','Omit 900'),('no_high','all','Omit 2100'),('interior','all','Omit both ends')]
+done=Path('robust.csv').exists()
+rr=readcsv('robust.csv') if done else []
+points=[]
+for spec,c,l in tests:
+ cc=controls if c=='all' else ([controls[int(c)]] if c.isdigit() else [v for i,v in enumerate(controls) if i!=int(c[-1])])
+ bb={'no_low':bands[1:],'no_high':bands[:-1],'interior':bands[1:-1]}.get(spec,bands)
+ h=slope('floor' if 'floor' in spec else 'ceil',spec.split('_')[0] if bb==bands else 'primary',cc,bb)
+ se=None
+ if done:
+  r,=[v for v in rr if v['spec']==spec and v['controls']==c]
+  assert abs(float(r['H'])-h)<1e-9
+  se=float(r['SE'])
+ points.append((l,h*1000,None if se is None else 1960*se))
+fig,(a,b)=plt.subplots(1,2,figsize=(6.7,3.45));fig.subplots_adjust(wspace=.59)
+for ax,group,title in [(a,points[:1]+points[7:13],'A   Time controls'),(b,points[:1]+points[13:],'B   Windows and bands')]:
+ style(ax,title,'x')
+ ax.axvline(0,c=grey,lw=.8);ax.axvline(points[0][1],color=grey,ls=':',lw=1)
+ ax.set(yticks=range(len(group)),yticklabels=[v[0] for v in group],ylim=(len(group)-.45,-.55),xlabel='Separation × 1,000')
+ for i,(_,v,e) in enumerate(group):ax.errorbar(v,i,xerr=e,fmt='o',ms=4,color=ink if i==0 else green,capsize=2)
+ ax.set_xlim(left=min(-.4,ax.get_xlim()[0]),right=max(8,ax.get_xlim()[1]))
+save('stability',fig)
+txt=[r'All variants refit the two linear contrasts on the indicated support without changing the original acceptance rules. The early and late windows shift together by five moves. Floor replaces ceiling when pairing plies. Labels for omitted bands refer to midpoints. The original marginal interval for the difference uses the covariance of the two pooled scores.']
+if done:
+ txt+=[r'We repeated the player-minus-dyad calculation after each selection, grouping unordered pairs across all retained controls. The primary estimate and standard error reproduce the archived values. The intervals are marginal normal 95\% intervals without multiplicity adjustment.']
+txt+=[r'\begin{figure}[H]\centering\includegraphics[width=.93\textwidth]{stability.pdf}\caption{Sensitivity of the September 2025 separation. The dotted line is the full estimate. '+('Bars give marginal 95\\% dyadic intervals.' if done else 'Additional points are descriptive. No independence across games is assumed.')+r'}\end{figure}']
+if done:
+ txt+=[r'\begin{table}[H]\centering\small\caption{Separate controls in September 2025. Values in thousandths.}\begin{tabular}{lrrr}\toprule Control & Estimate & Lower & Upper\\\midrule']+[l+' & '+cells(next(v for v in rr if v['controls']==str(i)),['H','lower','upper'],1000)+br for i,l in enumerate(clabel)]+[r'\bottomrule\end{tabular}\end{table}']
+tx('robust',txt)
