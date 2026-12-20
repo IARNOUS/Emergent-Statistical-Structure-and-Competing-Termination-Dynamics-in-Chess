@@ -1,1 +1,1 @@
-Visual review. Rebuild plots from pinned data and verify text and layout.
+Rebuild paired PDFs with the revised title for peer review.
