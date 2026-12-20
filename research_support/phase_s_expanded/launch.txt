@@ -1,0 +1,1 @@
+Development months only. Reconstruct late risk sets with 110 sampled survivors per control, band and gap per month where available. Maintain original search budgets, models and early observations.
