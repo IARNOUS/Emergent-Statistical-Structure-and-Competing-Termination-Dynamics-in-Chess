@@ -1,0 +1,1 @@
+Four development month prefixes, sampled before evaluation, 600 nodes with 3600-node checks.
