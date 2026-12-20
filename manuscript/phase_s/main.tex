@@ -2,6 +2,10 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.82}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
 \graphicspath{{figures/}}
 \title{How skill and game length shape who wins on the board and on the clock in online chess}
 \author{Timothy Van Ryn \and Ibrahim Arnous}
@@ -35,6 +39,14 @@ where $W$ is standard Brownian motion, $\sigma,a>0$, and the upper boundary deno
   \frac{f_+(t)}{f_-(t)}=\exp(2\mu a/\sigma^2).
 \]
 The ratio is independent of $t$. A stronger drift can favor one player without making that player's victories shorter than the opponent's victories at the same parameters.
+
+Figure~\ref{fig:benchmark} illustrates the distinction. If White wins three games for every one Black wins, White can still win three times as often at every duration. Conditioning on the winner removes that difference in frequency.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{benchmark.pdf}
+\caption{First-passage benchmark with $a=\sigma=1$ and $\mu=\log(3)/2$ in model units. In A, the areas of the full exit densities give the two win probabilities. In B, dividing each curve by its own win probability yields identical duration distributions. Both panels show the first three time units. These curves illustrate the model and are not fitted to chess games.}
+\label{fig:benchmark}
+\end{figure}
 
 Chess advantage has correlated, non-Gaussian fluctuations~\cite{ribeiro}. Our benchmark isolates a restriction on the joint distribution of duration and winner. Heterogeneous drifts within rating bands, a clock that expires separately from the board process, or a decision to stop can all remove the restriction. Consequently a departure from the benchmark cannot identify any one of these mechanisms.
 
@@ -99,7 +111,7 @@ Stage weights are target standardized board mass and group weights are equal. We
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{board_transfer.pdf}
-\caption{Frozen board-odds approximations across inspected archives and the historical holdout (diamonds). The lookup uses a flexible November table. Dashed thresholds refer to the shared error and equal-control mean sharing cost, respectively.}
+\caption{The shared slope improves on the anchor alone in all five archives. Lower values indicate better predictions. Panel B shows the extra error from sharing a slope across controls. Dashed lines mark the two prespecified ceilings. Shading identifies September 2025, the historical test. November 2026 supplied the fitted values.}
 \label{fig:transfer}
 \end{figure}
 In the unexamined archive the shared model passes all three criteria: $S=0.0283122$, local error 0.0233745, and cost 0.0049377. The anchor alone gives 0.1393095, and shared error is lower in all six controls. The full November lookup gives 0.0086420, substantially more accurate than the scalar model (Fig.~\ref{fig:transfer}); the contribution is the compact shared-slope approximation, not superiority to flexible forecasts. The shared scalar reduces anchor error by 79.7\%, but its error is 21.1\% higher than the local scalar's and 3.28 times that of the lookup. The 10+5 sharing cost is 0.01230, exceeding the pooled tolerance, even though its shared error is 0.03430. The result is a compact approximation with a measured sharing cost, not an exact universal slope or a demonstrated equivalence.
@@ -130,26 +142,23 @@ The frozen gate requires $G_B\le-0.001$, $G_C\ge0.001$, at least five of six exp
 
 \subsection{Holdout and sensitivity}
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{holdout_rating_response.pdf}
-\caption{Holdout late-minus-early signed-gap probability response by mean-rating band, ending channel and control. Connected points are descriptive conditional estimates, not player trajectories. Equal-band linear trends define the gradients.}
+\includegraphics[width=\textwidth]{gradient_readout.pdf}
+\caption{How to read the gradients in the September 2025 test. Each point is the difference in rating-gap response between late and early wins, averaged equally over controls. Above zero, a 100-point advantage carries a larger change in win probability in longer games. Below zero the reverse holds. Dashed fits use all seven bands equally. One percentage point (pp) is 0.01 in probability units.}
 \label{fig:bands}
 \end{figure}
+
 Two accumulation passes reconcile the raw counts and both color outcome counts in each primary cell exactly. They share low-level PGN classification code, so this is an accounting and replay check, not independent semantic validation of the parser. All primary support requirements hold. The selected holdout cohort comprises 15,620,421 games, 1,173,128 distinct selected players and 15,013,952 unordered dyads. The pooled board gradient is $-0.00330818$ with interval $[-0.00425403,\allowbreak -0.00236232]$. The clock gradient is $+0.00265277$ with interval $[0.00088627,\allowbreak 0.00441927]$. Board signs are negative in six of six controls and clock signs positive in five of six. Both frozen gates pass, without refitting. The pooled dyadic standard errors are approximately 4\% greater than independent-game score standard errors for these contrasts.
 
 For an interpretable comparison, let $H=G_C-G_B$. The two frozen estimates imply $H=0.005961$. If both original intervals cover, then $H$ lies between the lower clock minus upper board bound and the upper clock minus lower board bound. The resulting conservative interval is $[0.003249,0.008673]$, inheriting nominal 95\% joint coverage under the same dyadic assumptions; it is a transformation of the original intervals, not an added acceptance test. Across the fitted mean-rating midpoint span of 900 to 2100, the linear trend in $D$ changes by $-0.03970$ for board endings and $+0.03183$ for clock endings (probability response per 100 signed rating points). These are fitted slope contrasts, not the predicted change in a player's absolute win probability. Equality of conditional winner probabilities across channels in every control/rating/gap/stage cell would force $H=0$; the observed separation is inconsistent with that simple descriptive equality, not with all clock-mediated explanations.
 
 \begin{figure}[htbp]\centering
-\includegraphics[width=\textwidth]{pooled_gradients.pdf}
-\caption{Equal-control gradients and 97.5\% dyadic intervals within each archive. Development archives (circles) are descriptive for this formulation; diamonds indicate the untouched historical holdout. Dashed lines denote practical effect thresholds.}
+\includegraphics[width=\textwidth]{intervals.pdf}
+\caption{Gradients and 97.5\% dyadic intervals. A compares monthly estimates, with the historical test shaded and dotted lines at the prespecified effect thresholds. B separates the test estimates by control. Both panels use the same scale. Individual intervals are marginal. Only the two pooled test estimates form the simultaneous family.}
 \label{fig:pooled}
 \end{figure}
-\begin{figure}[htbp]\centering
-\includegraphics[width=0.9\textwidth]{holdout_control_gradients.pdf}
-\caption{All twelve holdout control/channel estimates and marginal intervals. Clock response is particularly positive in 1+0; the contrary 10+5 clock estimate is negative with interval including zero. The pooled test does not assert significance for each control.}
-\label{fig:controls}
-\end{figure}
 
-Figure~\ref{fig:bands} shows the skill-bracket behavior behind the contrasts. Figures~\ref{fig:pooled} and \ref{fig:controls} display replication and heterogeneity. The 1+0 clock gradient is $+0.009795$, whereas the 10+5 clock gradient is $-0.002700$ with an interval including zero. Only two of six clock marginal intervals exclude zero positively, while five board intervals exclude zero negatively. The 1+0 estimate contributes 61.5\% of the sum of the six signed clock estimates; the descriptive mean of the other five remains positive (0.001224), but no new dependence-adjusted interval or acceptance decision is asserted for that subset. Across all five archives, 58/60 point estimates have expected signs, a descriptive count over correlated configurations, not an independence-based test.
+
+In Figure~\ref{fig:bands}, the board points decline fairly regularly, whereas the clock points fluctuate substantially around their upward trend. Figure~\ref{fig:pooled} shows the variation across months and time controls. Supplementary Figure~S1 gives the seven rating-band contrasts separately for each control. The 1+0 clock gradient is $+0.009795$, whereas the 10+5 clock gradient is $-0.002700$ with an interval including zero. Only two of six clock marginal intervals exclude zero positively, while five board intervals exclude zero negatively. The 1+0 estimate contributes 61.5\% of the sum of the six signed clock estimates; the descriptive mean of the other five remains positive (0.001224), but no new dependence-adjusted interval or acceptance decision is asserted for that subset. Across all five archives, 58/60 point estimates have expected signs, a descriptive count over correlated configurations, not an independence-based test.
 
 All fixed sensitivity diagnostics are reported: floor versus ceiling move count, three window pairs (6--15/36--45, 11--20/41--50 and 16--25/46--55), and five cause groupings. All 36 board gradients across these six specifications and six controls are negative; 28 of 36 clock gradients are positive. Earlier windows give four positive clock signs (both pairing rules); primary and later windows give five. Checkmate-only gradients are negative wherever support is complete, whereas nonmate-only trends are mixed and one control lacks sufficient support in each specification. These are descriptive checks, not additional adjusted significance tests. Same-half player partitions provide a diagnostic by estimating slopes separately in disjoint endpoint sets; target coefficients from this diagnostic are not used in primary prediction. The supplement retains all fixed comparisons, including unfavorable results.
 
@@ -157,29 +166,29 @@ All fixed sensitivity diagnostics are reported: floor versus ceiling move count,
 We returned to the four development months after the historical test. The analyses in this section are exploratory. We asked whether a model that forecasts the next ten moves well also reproduces the change in the rating response between early and late endings.
 
 \subsection{A baseline before conditioning on the ending}
-We first measured how strongly the signed rating gap predicted White's score in 234,202,464 eligible games, giving a draw half credit and including all durations. We used the same gap bins as in the primary contrast. The response was smallest in the middle of the rating range for every control in every month. Across 24 equally weighted month--control profiles, it fell from 9.55 percentage points per 100 rating points of advantage at the 900 midpoint to 6.98 at 1500, then rose to 10.65 at 2100 (Table~\ref{tab:profiles}).
+We first measured how strongly the signed rating gap predicted White's score in 234,202,464 eligible games, giving a draw half credit and including all durations. We used the same gap bins as in the primary contrast. The response was smallest in the middle of the rating range for every control in every month. Across 24 equally weighted month--control profiles, it fell from 9.55 percentage points per 100 rating points of advantage at the 900 midpoint to 6.98 at 1500, then rose to 10.65 at 2100 (Figure~\ref{fig:profiles} and Supplementary Table~S1 of the visual appendix).
 
-\begin{table}[htbp]\centering\small
-\caption{Rating-gap response in percentage points per 100 rating points. Pregame score includes draws. The other four columns describe White wins among decisive endings in the indicated channel and window. Entries average six controls and four development months equally.}
-\label{tab:profiles}
-\begin{tabular}{rrrrrr}\toprule
- & & \multicolumn{2}{c}{Board} & \multicolumn{2}{c}{Clock}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Midpoint & Pregame & Early & Late & Early & Late\\\midrule
-900  &9.55&9.28&11.81&9.50&7.37\\
-1100 &7.89&7.37&9.45&6.91&6.70\\
-1300 &7.29&7.02&8.26&5.63&6.27\\
-1500 &6.98&6.86&7.81&4.26&5.78\\
-1700 &7.97&8.60&8.70&5.16&6.38\\
-1900 &9.21&10.47&10.06&5.35&7.45\\
-2100 &10.65&12.79&11.60&7.38&9.27\\\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{profiles.pdf}
+\caption{The U-shaped response is visible even before grouping games by ending. The dashed line repeats the same pregame score response, counting draws as half a point. Colored lines show the White-win response among decisive endings on moves 11--20 and 41--50. Units are percentage points per 100 points of signed advantage. Each development month and control receives equal weight.}
+\label{fig:profiles}
+\end{figure}
+
+
+For example, at the 900 midpoint, the board response rises from 9.28 to 11.81 percentage points, a change of $+2.53$. The clock response falls from 9.50 to 7.37, a change of $-2.13$. These are differences between groups of games, not the effect of extending a game.
 
 The curvature therefore precedes selection by the observed ending. Differences in rating calibration, matchmaking or player composition may contribute. In contrast, the late-minus-early response changes sign between the lowest and highest bands in opposite directions for the two channels. The challenge is to reproduce both the broad profile and its change with duration.
 
 \subsection{Forecasting from two positions in the game}
 For each month in turn we trained models on the other three months. At moves 10 and 40 we included games still in progress. The forecast distinguished six outcomes over the next ten moves: a board win by either player, a clock win by either player, a draw, or continuation. Ratings and remaining clock balances formed the baseline. We added the engine evaluation, the number of available forcing moves and recent changes in evaluation from each player's perspective. All inputs describe the game up to the landmark.
+
+Figure~\ref{fig:windows} separates the information used for prediction from the outcome window.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{windows.pdf}
+\caption{Two forecast points in ongoing games. The open circle follows Black's move. The dark line shows the observed history and the colored bar shows the next ten moves. Games may end or continue through the bar. The two rows use different sampling frames, so their counts are not successive survivor totals.}
+\label{fig:windows}
+\end{figure}
 
 The original sample had 100,208 usable games at move 10 and 28,134 at move 40. Some late training groups were empty. We retained the early sample and drew a larger stratified late sample, independently of subsequent outcomes. Of 2,254,170 games still active after move 40 in the enlarged sampling frame, 145,098 were drawn and 144,483 passed the checks. Each of the 336 control--rating--gap groups had at least 71 observations across the three training months in every fold. The supplement describes selection, weighting, engine checks and the comparison with the original fit.
 
@@ -200,7 +209,13 @@ Direct profile transfer & 0.006183 & 0.00674 & 0.01484\\\bottomrule
 \end{tabular}
 \end{table}
 
-Expanding coverage reduced both errors but did not recover the channel separation (Table~\ref{tab:landmark}). The sign of the small reconstructed contrast varied with the amount of pooling across gaps. Transferring the empirical profiles directly from the three other full months was much more accurate. That benchmark uses considerably more games and retains the very interaction we seek to explain. These are descriptive comparisons among previously inspected months.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{forecasts.pdf}
+\caption{Better forecasts for individual games did not recover the population pattern. A shows log loss for predictions made after move 40. The full model adds forcing options and recent evaluation changes. B compares the full model's reconstructed separation $H$ with the full-month estimates. Lines pair the two values for each month and do not denote intervals.}
+\label{fig:forecast}
+\end{figure}
+
+Figure~\ref{fig:forecast} shows the two tests side by side. Expanding coverage reduced both errors but did not recover the channel separation (Table~\ref{tab:landmark}). The sign of the small reconstructed contrast varied with the amount of pooling across gaps. Transferring the empirical profiles directly from the three other full months was much more accurate. That benchmark uses considerably more games and retains the very interaction we seek to explain. These are descriptive comparisons among previously inspected months.
 
 \section{Discussion}
 The same rating difference can carry different information across the rating scale. In the lowest rating band the gap was more predictive of victory in late board endings than in early ones. At the highest band the relationship reversed. For clock endings the contrasts between those bands ran the other way. These averages summarize different populations of games. They do not imply that an individual player's advantage grows or decays as the game proceeds.
