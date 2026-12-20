@@ -1,0 +1,38 @@
+name: Phase T linear interaction
+on:
+  push:
+    branches: [phase-s-visual-review]
+    paths: ['.github/workflows/phase-t-linear.yml','research_support/phase_t/linear.py']
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy pandas==2.3.3
+      - name: Retrieve versioned counts and fit
+        env:
+          OPENBLAS_NUM_THREADS: 1
+          OMP_NUM_THREADS: 1
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 3c58c7c32ebc062a486b51d53659ab7a367e64b2
+          git restore --source=FETCH_HEAD -- position_counts
+          mv position_counts late_counts
+          git fetch --depth=1 origin d4ca5aea58e0a55378944380262a8a90a633d7ff
+          git restore --source=FETCH_HEAD -- position_counts
+          git fetch --depth=1 origin 12257b2db91887a11ba97fc86765974d1b8a4b25
+          git restore --source=FETCH_HEAD -- estimates
+          python research_support/phase_t/linear.py late_counts
+          pip freeze > report/environment.txt
+          git switch -c phase-t-linear-$GITHUB_RUN_ID
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f report/means.csv report/fits.csv report/environment.txt
+          git commit -m "Archive exploratory interaction results for all four months"
+          git push origin HEAD
