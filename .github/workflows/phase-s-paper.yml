@@ -32,12 +32,12 @@ jobs:
           cp ../../research_support/phase_o/frozen/control_specific_coefficients.csv coefficients.csv
           python make_tables.py ../../phase-p-source/phase-p-publication/results tables.tex
           for f in main supplement; do
-            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" > "$f-build.log"
-            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" >> "$f-build.log"
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" > "$f-build.log" || { tail -n 35 "$f-build.log"; exit 1; }
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" >> "$f-build.log" || { tail -n 35 "$f-build.log"; exit 1; }
             pdfinfo "$f.pdf"
             pdftotext "$f.pdf" "$f.txt"
           done
-          tr -d '[:space:]' <main.txt | grep -q '461,813,095' || grep -q '461,813,095' main.txt
+          grep -q '461,813,095' main.txt
           grep -q '15,620,421' main.txt
           if grep -E 'There were undefined references|Citation .* undefined|Reference .* undefined' main.log supplement.log; then exit 1; fi
           mkdir -p ../../phase-s-review/figures ../../phase-s-review/qa
