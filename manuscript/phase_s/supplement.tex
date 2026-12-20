@@ -5,6 +5,7 @@
 \title{Supplementary information\\How skill and game length shape who wins on the board and on the clock in online chess}
 \author{Timothy Van Ryn \and Ibrahim Arnous}
 \date{Working review version}
+\graphicspath{{figures/}}
 \begin{document}\maketitle
 \section{Audit trail and frozen criteria}
 The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/main/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
@@ -70,4 +71,29 @@ All inputs &0.57801&1.11880\\\bottomrule
 \end{tabular}
 \end{table}
 
+\clearpage
+\section{Visual appendix}
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{holdout_rating_response.pdf}
+\caption{September 2025 test. Each point shows late minus early rating-gap response in percentage points per 100 signed rating points. The axes are shared across all six controls. The low final clock point in 10+5 contributes to the negative clock gradient in that control.}
+\label{fig:detail}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Development months. Rating-gap response in percentage points per 100 rating points. Pregame score includes draws. The other four columns describe White wins among decisive endings in the indicated channel and window. Entries average six controls and four development months equally.}
+\label{tab:profiles}
+\begin{tabular}{rrrrrr}\toprule
+ & & \multicolumn{2}{c}{Board} & \multicolumn{2}{c}{Clock}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Midpoint & Pregame & Early & Late & Early & Late\\\midrule
+900  &9.55&9.28&11.81&9.50&7.37\\
+1100 &7.89&7.37&9.45&6.91&6.70\\
+1300 &7.29&7.02&8.26&5.63&6.27\\
+1500 &6.98&6.86&7.81&4.26&5.78\\
+1700 &7.97&8.60&8.70&5.16&6.38\\
+1900 &9.21&10.47&10.06&5.35&7.45\\
+2100 &10.65&12.79&11.60&7.38&9.27\\\bottomrule
+\end{tabular}
+\end{table}
 \end{document}
