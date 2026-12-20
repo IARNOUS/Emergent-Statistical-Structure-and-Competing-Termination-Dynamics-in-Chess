@@ -1,0 +1,33 @@
+name: Phase S cross-month reconstruction
+on:
+  push:
+    branches: [phase-s-mechanisms]
+    paths: ['research_support/phase_s/score.txt']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Score development months only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          P=research_support/phase_s
+          python -m pip install -q 'numpy<3'
+          for month in jan sep oct nov; do
+            run=$(awk -v m=$month '$1==m {print $2}' "$P/score.txt")
+            gh run download "$run" -n "s-$month" -D "estimates/s-$month"
+          done
+          python "$P/reconstruct.py" estimates
+          git rev-parse HEAD >report/revision.txt
+          cat report/summary.csv
+          git config user.name 'Chess Research results bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f report/
+          git commit -m 'Archive Phase S cross-month reconstruction and rating diagnostics'
+          git push origin "HEAD:refs/heads/phase-s-study-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
