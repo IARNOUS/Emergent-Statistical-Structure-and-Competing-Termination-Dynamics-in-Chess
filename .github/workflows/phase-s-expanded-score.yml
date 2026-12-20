@@ -1,0 +1,40 @@
+name: Phase S enlarged sample comparison
+on:
+  push:
+    branches: [phase-s-expanded]
+    paths: ['research_support/phase_s_expanded/score.txt']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare conditional forecasts with population reconstruction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          P=research_support/phase_s_expanded
+          python -m pip install -q 'pandas>=2.2,<3' 'numpy<3' scipy
+          git fetch --depth=1 origin phase-s-results-50678385935-1
+          git restore --source=FETCH_HEAD -- estimates
+          git fetch --depth=1 origin phase-s-position-data-50679927432-1
+          git restore --source=FETCH_HEAD -- position_counts
+          for m in jan sep oct nov; do
+            run=$(awk -v m=$m '$1==m {print $2}' "$P/score.txt")
+            gh run download "$run" -n "s-$m" -D "late_counts/s-$m"
+          done
+          python "$P/predict.py" late_counts
+          git rev-parse HEAD > report/revision.txt
+          cat report/comparison.csv
+          git config user.name 'Chess Research results bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f report/
+          git commit -m 'Archive position/clock reconstruction checks'
+          git push origin "HEAD:refs/heads/phase-s-expanded-score-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
