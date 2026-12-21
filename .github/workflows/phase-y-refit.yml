@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stage: [10,40]
+        stage: [40]
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
