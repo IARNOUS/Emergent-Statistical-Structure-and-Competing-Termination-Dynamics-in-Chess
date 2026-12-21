@@ -1,0 +1,124 @@
+name: Finish Phase T intervals after replay
+on:
+  push:
+    branches: [phase-s-visual-review]
+    paths: ['.github/workflows/phase-t-finish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          path: phase-p-source
+          sparse-checkout: phase-p-publication
+      - name: Wait for verified aggregate intervals from run 50684268502
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in {1..60}; do
+            if git ls-remote --exit-code origin refs/heads/phase-t-dyads-50684268502 > /dev/null; then break; fi
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50684268502" --jq '.conclusion // "running"' || echo running)
+            if [[ "$state" != running && "$state" != success ]]; then echo "Replay ended with $state"; exit 1; fi
+            sleep 60
+          done
+          git ls-remote --exit-code origin refs/heads/phase-t-dyads-50684268502
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
+      - run: python -m pip install pillow matplotlib 'numpy>=2'
+      - name: Build manuscript and supplement from immutable checked results
+        run: |
+          set -euo pipefail
+          cd manuscript/phase_s
+          cp ../phase_q/make_tables.py .
+          mkdir -p figures
+          git fetch --depth=1 origin e1245a6764c0776fa35f62a3aeaf0a691a1a8415
+          git show FETCH_HEAD:report/results.json > expanded.json
+          git fetch --depth=1 origin 1a809576f8865d1ba639859014c7eaf96491a813
+          git show FETCH_HEAD:report/results.json > development.json
+          git fetch --depth=1 origin bc149e859ed0e853cf0c26aff9b9903e1848ccb9
+          git show FETCH_HEAD:report/means.csv > models-means.csv
+          git show FETCH_HEAD:report/fits.csv > models-fits.csv
+          git fetch --depth=1 origin 059a30e7b150717898a2b06624c38ac732cfc393
+          git show FETCH_HEAD:report/means.csv > linear-means.csv
+          git show FETCH_HEAD:report/fits.csv > linear-fits.csv
+          git fetch --depth=1 origin dcfef1ac2c4fdc65e4e5a66e4d6edd9d74fbfe43
+          git show FETCH_HEAD:report/margins.csv > margins.csv
+          git fetch --depth=1 origin e82b39c7f585611a05c5166b1d73bdc2b78e9b43
+          git show FETCH_HEAD:report/conditional.csv > conditional.csv
+          if git ls-remote --exit-code origin refs/heads/phase-t-dyads-50684268502 > /dev/null; then
+            git fetch --depth=1 origin phase-t-dyads-50684268502
+            git show FETCH_HEAD:robust.csv > robust.csv
+          fi
+          test -s robust.csv
+          python plot_results.py ../../phase-p-source/phase-p-publication expanded.json development.json
+          cp ../../research_support/phase_o/frozen/control_specific_coefficients.csv coefficients.csv
+          python make_tables.py ../../phase-p-source/phase-p-publication/results tables.tex
+          for f in main supplement; do
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" > "$f-build.log" || { tail -n 35 "$f-build.log"; exit 1; }
+            pdflatex -interaction=nonstopmode -halt-on-error "$f.tex" >> "$f-build.log" || { tail -n 35 "$f-build.log"; exit 1; }
+            pdfinfo "$f.pdf"
+            pdftotext "$f.pdf" "$f.txt"
+          done
+          grep -q '461,813,095' main.txt
+          grep -q '15,620,421' main.txt
+          if grep -E 'There were undefined references|Citation .* undefined|Reference .* undefined' main.log supplement.log; then exit 1; fi
+          mkdir -p ../../phase-s-illustrated/figures ../../phase-s-illustrated/qa
+          cp main.pdf ../../phase-s-illustrated/Chess_Skill_Dependent_Organization_Manuscript.pdf
+          cp supplement.pdf ../../phase-s-illustrated/Chess_Skill_Dependent_Organization_Supplement.pdf
+          cp main.tex supplement.tex tables.tex make_tables.py coefficients.csv ../../phase-s-illustrated/
+          cp *.tex *.csv ../../phase-s-illustrated/
+          cp plot_results.py expanded.json development.json ../../phase-s-illustrated/
+          cp figures/*.png figures/*.pdf ../../phase-s-illustrated/figures/
+          grep -E 'Overfull|Underfull' main.log supplement.log > ../../phase-s-illustrated/qa/layout_warnings.txt || true
+          for f in main supplement; do
+            pdftoppm -png -scale-to 720 "$f.pdf" "../../phase-s-illustrated/qa/$f-page"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image,ImageOps,ImageDraw
+          d=Path('../../phase-s-illustrated/qa')
+          for name in ['main','supplement']:
+              imgs=sorted(d.glob(name+'-page-*.png'))
+              for i in range(0,len(imgs),4):
+                  chunk=imgs[i:i+4]
+                  sheet=Image.new('RGB',(1050,1480),'#dddddd')
+                  for j,p in enumerate(chunk):
+                      im=Image.open(p).convert('RGB')
+                      im.thumbnail((510,710))
+                      x=(j%2)*525+(525-im.width)//2
+                      y=(j//2)*740+14
+                      sheet.paste(im,(x,y))
+                      ImageDraw.Draw(sheet).text((j%2*525+8,j//2*740+718),p.stem,fill='black')
+                  sheet.save(d/f'{name}-contact-{i//4+1}.jpg',quality=84)
+          PY
+          echo "Source result revision: 42a0631ee8bed2436a06eb22ab771ce2b2026807" > ../../phase-s-illustrated/qa/source.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-s-illustrated-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            phase-s-illustrated/
+            manuscript/phase_s/*-build.log
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Preserve draft PDFs, sources, charts, and QA on a separate branch
+        run: |
+          set -euo pipefail
+          branch="phase-t-intervals-50684268502"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -f phase-s-illustrated/
+          git commit -m "Build expanded review draft with separate exploratory results"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Draft package: https://github.com/$GITHUB_REPOSITORY/tree/$branch/phase-s-illustrated" >> "$GITHUB_STEP_SUMMARY"
