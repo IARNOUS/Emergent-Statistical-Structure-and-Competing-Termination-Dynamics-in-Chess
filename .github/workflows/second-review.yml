@@ -1,0 +1,46 @@
+name: Board and clock subchannels
+on:
+  push:
+    branches: [chess-second-review]
+    paths: ['.github/workflows/second-review.yml','research_support/phase_z/**']
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify archive, split and aggregate
+        run: |
+          pip install pandas numpy requests
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          mkdir "$work/spool"
+          git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          git show FETCH_HEAD:phase-p-publication/results/provenance/stream.sha256 > "$work/expected"
+          g++ -std=c++17 -O3 -Iresearch_support/phase_o research_support/phase_z/split.cpp -o "$work/scan"
+          "$work/scan" --test-site-ids
+          python -m py_compile research_support/phase_z/split.py
+          sed -i 's/max_workers=2/max_workers=6/;s/allidx\[:2\]/allidx[:6]/;s/i+2/i+6/g' research_support/phase_p/spool.py
+          sed -i 's/^CHUNK=512/CHUNK=128/' src/range_archive.py
+          python src/range_archive.py plan --plan "$work/plan.json" --url https://database.lichess.org/standard/lichess_db_standard_rated_2025-09.pgn.zst
+          mkfifo "$work/hash"
+          sha256sum < "$work/hash" > "$work/actual" &
+          pid=$!
+          python research_support/phase_p/spool.py stream "$work/plan.json" "$work/spool" | tee "$work/hash" | zstd -dc | "$work/scan" "$work"
+          wait "$pid"
+          cmp "$work/actual" "$work/expected"
+          python research_support/phase_z/split.py "$work"
+          git switch -c phase-z-results-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f split-grid.csv split-results.csv split-support.csv
+          git commit -m "Publish aggregate subchannel counts, support and estimates only"
+          git push origin HEAD
