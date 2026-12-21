@@ -1,0 +1,33 @@
+name: Phase W endgame support
+on:
+  push:
+    branches: [phase-w-equivalent-choices]
+    paths: ['.github/workflows/phase-w.yml','research_support/phase_w/pilot.py']
+permissions:
+  contents: write
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load four-piece reference tables
+        run: |
+          pip install chess==1.11.2 zstandard pandas
+          git clone --depth 1 --branch v1.11.2 https://github.com/niklasf/python-chess.git "$RUNNER_TEMP/pc"
+      - name: Check repeated draw-preserving decisions
+        env:
+          PYTHONPATH: src
+          MIB: 32
+        run: python -u research_support/phase_w/pilot.py
+      - name: Save aggregates only
+        run: |
+          git switch -c phase-w-support-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f phase-w-report/*.csv phase-w-report/summary.json
+          git commit -m "Report feasibility of repeated exact endgame comparisons"
+          git push origin HEAD
