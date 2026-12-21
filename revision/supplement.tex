@@ -8,7 +8,9 @@
 \graphicspath{{figures/}}
 \begin{document}\maketitle
 \section{Audit trail and frozen criteria}
-The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/main/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
+The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/8d3cb7e3e00b9a4bba58abb3a751979fc91b2140/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
+
+The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/commit/3ceb410afe1ec078e250a1c1ca348fef9b9b89bd}{original acceptance files} precede the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/commit/8d3cb7e3e00b9a4bba58abb3a751979fc91b2140}{historical replacement}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170/job/155352917755}{validation job} checked out that exact replacement at 18:14:24 UTC and recorded the September 2025 archive plan at 18:14:39. The first full 512 MiB chunk was saved at 18:23:22. These records document the order of this run only. The authors chose the year and the digest selected the month. There was no formal randomization across years.
 
 \noindent Frozen SHA-256 checks (split across lines for readability):
 \begin{quote}\small\ttfamily
@@ -241,5 +243,54 @@ Sep.\ 16--30 & At least 10 & 23,862,261 & $0.350\;[0.130,0.569]$\\\bottomrule
 \end{tabular}
 \end{table}
 
-The all-duration profiles use larger samples than the channel gradients. For the latter, requiring at least five or ten earlier games first failed the cell minimum in 10+5 or 1+0, respectively. Adding a 50\% clock cap in the second half of September also failed with zero, five or ten earlier games required. Thus the retained profile estimates cannot establish whether the stage-specific separation persists after either restriction.
+The all-duration profiles use larger samples than the channel gradients. For the latter, requiring at least five or ten earlier games first failed the cell minimum in 10+5 or 1+0, respectively. Adding a 50\% clock cap in the second half of September also failed with zero, five or ten earlier games required. The next analysis checks how these results depend on the width of the gap bins.
+
+\clearpage
+\section{Paired sensitivity checks on common support}
+We used the same September 2025 stream and the original player coding. The full calculation matched the original cohort, $H$ and its dyadic standard error. For $K$ equal gap bins, we pooled counts before taking each White-win fraction. The gap midpoints in hundreds of rating points are $g_j=(2j+1-K)/K$, $j=0,\ldots,K-1$. For $K=2$ the slope is the difference in White-win fractions between the two gap halves. The primary choice remains $K=8$. The coarser analyses were designed after the eight-bin support failures.
+
+A control enters a row only if all retained rating, gap, stage and ending cells have at least 25 games. Its comparison uses the unfiltered sample with that same control set, dates and gap resolution. We subtract the two game scores before grouping by player and pair, assigning a zero score when a game is absent from one sample. This retains overlap in the uncertainty of the paired change. We treat each realized support set as fixed. We made no multiplicity adjustment for these exploratory rows.
+
+\paragraph{Reading the tables.}
+Control codes 0 through 5 stand for 1+0, 3+0, 3+2, 5+0, 10+0 and 10+5 in that order. Thus 012345 includes every control. A balance cap excludes only time forfeits above the stated fraction of base time. Prior play uses September 16--30, with each player meeting the minimum on strictly earlier dates in the same rating pool. Joint rows add a 50\% balance cap to this activity requirement. Changes use the date-matched sample before either filter. Units are percentage points of response per 100 points each of mean rating and signed advantage. Rounding applies after computing each difference.
+
+\input{gaps.tex}
+
+For the four-bin 50\% cutoff, the smallest cell contained 45 games. With two bins and a 10\% cutoff, it contained 41. The two-bin joint restriction with ten earlier games retained 34 games in its smallest cell. At this resolution the paired change under the joint restriction was $-0.052$ points ($-0.443$ to $0.339$). Low precision and changes in the underlying groups limit interpretation. The source package includes the per-control minima, separate gradients, paired scores summarized as intervals and the number of games retained in every specification.
+
+\clearpage
+\section{Precision of the reconstruction experiments}
+\subsection{Rebuilding the landmark samples}
+We reconstructed the move-10 and expanded move-40 samples on one temporary runner so that a participant retained one key across dates, colors and landmarks. We repeated the original eligibility, sampling and engine evaluation steps. The eight training histograms matched the archived weighted counts to numerical precision. We retained the archived full-month calibration slopes and re-estimated the penalized outcome models and the distributions of game states. The intervals below condition on those slopes, the sampled calendar frames, design weights, search settings and model specifications.
+
+Let $w_i$ denote the normalized sampling weight for observation $i$ in one training fold, $x_i$ the design vector and $y_i$ the six-component outcome indicator. For a fitted coefficient vector $\theta$, write $p_i$ for its fitted probabilities. Let $T(\theta,w)$ be a signed contribution to the reconstructed contrast, including the averaging over states described above. We differentiate the fitted probabilities and the empirical distribution used for that averaging. With $J$ the Hessian of the penalized negative log likelihood, the derivative with respect to an observation's weight is
+\[
+ b_i=\partial_{w_i}T+
+ (\nabla_\theta T)^\mathsf{T}J^{-1}
+ \bigl[x_i\otimes(y_i-p_i)\bigr].
+\]
+Here the first term holds coefficients fixed and includes the derivative of the pooled 50-observation contribution. A fixed total training weight gives the centered score
+\[
+ u_i=w_i\left(b_i-\frac{\sum_j w_j b_j}{\sum_j w_j}\right).
+\]
+The sum in this expression is over the training sample for the same fold and landmark. Each training fold contributes one quarter to the four-month average. We add scores from overlapping folds and both stages before summing them by player and unordered pair. We subtract the unordered-pair sum of squares from the player sum of squares as in the main analysis. For a difference between models we first difference their scores observation by observation. The approximation allows repeated players and repeated games at the two landmarks. It does not account for the selection of models after seeing earlier results.
+
+\input{refits.tex}
+
+The last column provides a separate check on sample variation. We drew 200 multinomial replicates of the usable records within month at move 10 and within month, control, band and gap at move 40. Each replicate reuses its monthly draws in every overlapping training fold and in both models. We refit all coefficients for the six outcomes and reintegrate over the resampled states. The early and late sample draws were generated separately. They do not preserve shared players or overlap between the two landmark samples. The percentile ranges are sampling diagnostics. The player-based intervals are the primary precision check for this exploratory reconstruction.
+
+For an additional comparison with the observed four-month mean, let $s_{mB}$ and $s_{mC}$ denote the archived standard errors of the two monthly gradients. The standard deviation of the average observed difference is bounded above by $\sum_m(s_{mB}+s_{mC})/4$ on substituting estimated errors. Adding this quantity to the fitted standard error gives a conservative scale for the signed reconstruction error without assuming that the samples are independent. This comparison uses a normal approximation and treats the calibration slopes as fixed. It does not cover systematic errors in measuring a position.
+
+\subsection{Uncertainty for the conditional winner models}
+For the two categorical models we combined the four development archives in one replay and matched the counts for both colors in each of the 1,344 analysis cells. The analysis used the same player key across months and colors. We fitted each binomial logit in a full-rank parameterization, with a reference band for the model sharing band effects across controls. Let $L_j$ be the fixed coefficient of cell $j$ in a signed contribution, $p_j$ its fitted White-win probability, and $x_j$ its design vector. For a training game $i$ in cell $j$ the prediction score is
+\[
+ \left(\sum_\ell L_\ell p_\ell(1-p_\ell)x_\ell\right)^\mathsf{T}
+ \left(\sum_\ell n_\ell p_\ell(1-p_\ell)x_\ell x_\ell^\mathsf{T}\right)^{-1}
+ x_j(Y_i-p_j).
+\]
+We applied the same player and pair variance calculation to this score. The historical test replay and development replay do not share player keys. If their standard errors are $s_o$ and $s_f$, Cauchy--Schwarz gives an upper bound $s_o+s_f$ on the residual standard deviation, with the standard errors used as plug-in estimates. We report the observed value minus the prediction with a half-width of $1.96(s_o+s_f)$. These marginal normal intervals allow arbitrary correlation between the two estimates under the stated variance assumptions.
+
+\input{residuals.tex}
+
+An interval for a signed residual does not measure uncertainty in a percentage reduction of absolute error. In particular, a ratio of errors can be unstable when its denominator is near zero. We retain the absolute errors for transparency and draw no inference about the percentage gain.
 \end{document}
