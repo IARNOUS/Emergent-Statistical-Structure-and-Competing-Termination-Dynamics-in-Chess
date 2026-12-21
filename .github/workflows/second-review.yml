@@ -28,7 +28,7 @@ jobs:
           g++ -std=c++17 -O3 -Iresearch_support/phase_o research_support/phase_z/split.cpp -o "$work/scan"
           "$work/scan" --test-site-ids
           python -m py_compile research_support/phase_z/split.py
-          sed -i 's/max_workers=2/max_workers=6/;s/allidx\[:2\]/allidx[:6]/;s/i+2/i+6/g' research_support/phase_p/spool.py
+          sed -i 's/max_workers=2/max_workers=4/;s/allidx\[:2\]/allidx[:4]/;s/i+2/i+4/g;s/range(6)/range(12)/;s/attempt==5/attempt==11/;s/min(60,2\*\*(attempt+1))/min(180,45*(attempt+1))/' research_support/phase_p/spool.py
           sed -i 's/^CHUNK=512/CHUNK=128/' src/range_archive.py
           python src/range_archive.py plan --plan "$work/plan.json" --url https://database.lichess.org/standard/lichess_db_standard_rated_2025-09.pgn.zst
           mkfifo "$work/hash"
