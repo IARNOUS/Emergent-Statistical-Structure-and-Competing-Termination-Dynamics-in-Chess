@@ -4,7 +4,7 @@ This is an exploratory feasibility study. The November 2026 development archive 
 
 ## What is measured
 
-Use the first 32 MiB of the November 2026 rated standard PGN zstd stream. Discard the partial final game. Retain the six previously studied time controls and games with numeric ratings and normal or time-forfeit endings. Exclude known bots, arena, Swiss and tournament event labels, setup positions and incomplete clock sequences. At least 28 captures are necessary to reach four pieces from a standard starting position. Replay candidate games. Count parse errors and exclusions.
+The initial run used the first 32 MiB, and the expanded run uses the first 128 MiB of the November 2026 rated standard PGN zstd stream. Discard the partial final game. Retain the six previously studied time controls and games with numeric ratings and normal or time-forfeit endings. Exclude known bots, arena, Swiss and tournament event labels, setup positions and incomplete clock sequences. At least 28 captures are necessary to reach four pieces from a standard starting position. Replay candidate games. Count parse errors and exclusions.
 
 In a drawn position with at most four pieces, evaluate every legal move with Syzygy WDL. Retain decisions offering at least two draw-preserving choices with different fractions of losing legal replies. Exclude positions with an immediately terminal draw among these choices, repeat appearances of the same normalized board within a game, repeated positions, castling rights and halfmove counts of 70 or more. Count all informative decisions, then analyze difficulty choices conditional on preserving the draw. Making a mistake oneself is a separate outcome.
 
@@ -30,3 +30,11 @@ For each draw-preserving candidate, D equals the proportion of legal replies giv
 - [Lichess database and PGN conventions](https://database.lichess.org/)
 - [Syzygy WDL assumptions](https://python-chess.readthedocs.io/en/latest/syzygy.html)
 - [Reference tables bundled with python-chess v1.11.2](https://github.com/niklasf/python-chess/tree/v1.11.2/data/syzygy/regular)
+
+## Expanded descriptive checks
+
+[Initial run](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50736456029) and [expanded run](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50736839468). The larger prefix contains the initial sample. Use the size and digest in summary.json. The expanded script fixes the byte count directly.
+
+For each normalized position and control, form pairs with a mover rating gap of at least 200 across different games and four distinct players. Retain equal-difficulty choices. Average higher-rated minus lower-rated D within each group, then weight groups equally. Pair counts reuse games and players. A stricter comparison also matches the halfmove count. The first-choice sensitivity uses the first qualifying draw-preserving choice in each game, selected before forming pairs. Pairs are descriptive as clock and opponent conditions can differ.
+
+For the error comparison, stratify by opponent clock before their response (0–5, 6–30 and over 30 seconds). Restricting to first choices tests whether long games contribute disproportionate numbers of observations. It does not remove dependence across games involving the same player.
