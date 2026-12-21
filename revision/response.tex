@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,xcolor,hyperref,booktabs}
+\definecolor{ink}{HTML}{164F68}
+\hypersetup{colorlinks=true,urlcolor=ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\point}[2]{\par\medskip{\large\bfseries\color{ink}#1\quad #2}\par\nobreak}
+\begin{document}
+{\LARGE\bfseries Response to the reviewer}\par
+{\large Rating advantage, game length and the way chess games end}\par
+Timothy Van Ryn and Ibrahim Arnous\par
+\hrule
+\medskip
+Thank you for identifying the sensitivity of the time-forfeit result and for suggesting checks of clock reserves and rating history. We retained the original evaluation and label all subsequent checks exploratory. The estimates below use percentage points per 100 points each of rating advantage and mean rating, except where noted.
+\point{1}{Dependence on the lowest band and one-minute games}
+We changed the title, abstract and conclusion. Section 4 distinguishes the negative board estimate from the ordering $H=G_C-G_B$. Removing both 1+0 and the lowest band gives $G_B=-0.347$, $G_C=-0.045$ and $H=0.302$ with a marginal 95\% interval of $[0.073,0.531]$ for $H$. Removing only the lowest band gives a clock estimate of 0.094 with an interval spanning zero. The primary decision still uses the original two gradients.
+\point{2}{Time pressure and abandonment}
+The Lichess exporter combines clock expiration and claimed timeouts. In September 2025 the loser last showed more than half the starting time in 53.80\% of early forfeits and 0.71\% of late ones. We report these balances without assigning a reason for leaving. Section 4 and Supplement Sections 8--9 show the full sensitivity grid. Pooling neighboring gap bins allowed all six controls to enter the following comparisons.
+\begin{center}\small
+\begin{tabular}{lrrrc}\toprule
+Last balance & Bins & Reference $H$ & Filtered $H$ & 95\% interval for change\\\midrule
+At most 50\% & 4 & 0.569 & 0.495 & $[-0.299,0.152]$\\
+At most 25\% & 2 & 0.471 & 0.344 & $[-0.414,0.159]$\\
+At most 10\% & 2 & 0.471 & 0.268 & $[-0.549,0.144]$\\\bottomrule
+\end{tabular}
+\end{center}
+The strictest filtered estimate itself has interval $[-0.116,0.652]$. The original eight bins retain only 1+0 and 3+2 at this cutoff. We cannot rule out an important contribution from disengagement.
+\point{3}{Starting rating and calibration}
+We discuss 1500 explicitly. We used prior play because a current-game rating change depends on the result. The local dip in score response fell from 0.643 points to 0.350 after requiring ten previous games per player. With four gap bins, the date-matched separation changed by $-0.035$ points, interval $[-0.205,0.134]$. Earlier activity is an imperfect proxy for rating reliability.
+\point{4}{Scope of replication}
+Section 6 explains why repeated signs across archives can reflect persistent platform rules, overlapping players and selection. We make no claim of a unique behavioral mechanism.
+\newpage
+{\large\bfseries\color{ink}Model checks and study design}\par
+\point{5}{Fixed-margin standardization}
+We moved the derivation to Supplement Section 7. It checks the contribution of the margins. Averaging an association that enters the target directly cannot supply an independent explanation.
+\point{6}{Late contribution and pooling}
+We removed the misallocation claim from the abstract. Separate band slopes for each control reduced the estimated late residual from 0.113 to 0.013 points. We linked repeated training players across four months, reproduced all 1,344 cells and evaluated prediction uncertainty. The conservative intervals for the two late residuals are $[-0.058,0.285]$ and $[-0.181,0.208]$. The apparent gain in absolute error remains descriptive. Section 5 and Supplement Section 10 separate changes in predictions from agreement with the observed outcomes.
+\point{7}{Position forecasts and reconstruction precision}
+We lead with the distinction between predicting individual outcomes and reconstructing the aggregate contrast. We rebuilt both samples with shared participant keys, differentiated through model fitting and state averaging, and refit both specifications in 200 sampling replicates at each landmark. The player-adjusted interval for the flexible reconstruction is $[-0.667,1.749]$. We cannot infer absence of mediation from this experiment.
+\point{8}{Holdout provenance}
+Section 3 and Supplement Section 1 give the development sequence, missing months, seasonal overlap and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/phase-y-review-checks/research_support/phase_y/EVIDENCE.md}{dated audit trail}. The documented lock preceded archive acquisition in the validation run. The year was chosen by the authors. The digest selected only the month. We found no contemporaneous rule comparing candidate years and make no claim of independent preregistration.
+\point{9}{Shared rating pools}
+The six controls span three rating pools. Equal weighting by pool changes $H$ from 0.596 to 0.726 points. The sign counts are descriptive, with dependence across controls.
+\point{10}{Board-ending odds}
+The full transfer model, the more accurate lookup comparator and the 10+5 tolerance failure appear in Supplement Section 3. The original frozen decision is preserved.
+\point{11}{First-passage benchmark}
+We shortened the benchmark to one paragraph. The competing-ending identities explain why conditioning on the ending matters for the measured association.
+\point{12}{Reporting and references}
+The abstract defines the units. Section 4 gives the near-zero 5+0 estimate. Section 5 explains the additive-logit check. The data statement includes the repository URL. We checked all 14 sources against the specific claims they support and distinguish the related quitting reports. The source package contains the reference audit.
+\end{document}
