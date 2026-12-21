@@ -1,0 +1,15 @@
+{
+  "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-01.pgn.zst",
+  "bytes": 134217728,
+  "sha256": "c8a21aab6bf41d2ce4fcc70720d596f1322fed883baaefb5c895ab4618518b8d",
+  "counts": {
+    "complete_games": 419386,
+    "eligible_games": 320793,
+    "capture_candidates": 11005,
+    "drawn_positions": 36789,
+    "informative_choices": 17835,
+    "preserved": 17619
+  },
+  "games": 2519,
+  "month": "01"
+}
