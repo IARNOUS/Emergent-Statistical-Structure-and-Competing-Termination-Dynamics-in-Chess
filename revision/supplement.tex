@@ -2,7 +2,7 @@
 \usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath,booktabs,graphicx,hyperref,longtable,float}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
-\title{Supplementary information\\[4pt]\large Rating advantage across game lengths in chess wins on the board and by time forfeit}
+\title{Supplementary information\\[4pt]\large Rating advantage, game length and the way chess games end}
 \author{Timothy Van Ryn \and Ibrahim Arnous}
 \date{}
 \graphicspath{{figures/}}
@@ -186,5 +186,60 @@ In September 2025, conditional log loss changed from 0.689311 to 0.689304 and ro
 
 \subsection{Dependence and sensitivity of the contrast}
 \input{robust.tex}
-\IfFileExists{audit-supp.tex}{\input{audit-supp.tex}}{}
+\clearpage
+\section{Platform checks in September 2025}
+We used the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-u-platform-audit/research_support/phase_u}{replay code} and archived \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-u-results-50725897678-1}{aggregate counts}. The compressed stream digest, primary game count, $H$ and its standard error matched the original analysis. All comparisons in this section were developed after inspecting the original results.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Sensitivity estimates and marginal 95\% intervals in percentage points per 100 points each of rating gap and mean rating. The first row uses marginal intervals for comparability. The original simultaneous intervals in the paper govern the two historical decisions on gradient signs and magnitudes.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}\toprule
+Sample & Board & Time forfeit & Difference $H$\\\midrule
+Full & $-0.331\;[-0.414,-0.248]$ & $0.265\;[0.111,0.420]$ & $0.596\;[0.423,0.770]$ \\
+Omit 900 & $-0.324\;[-0.402,-0.246]$ & $0.094\;[-0.090,0.278]$ & $0.418\;[0.222,0.615]$ \\
+Omit 1+0 & $-0.321\;[-0.393,-0.249]$ & $0.122\;[-0.059,0.304]$ & $0.443\;[0.250,0.636]$ \\
+Omit both & $-0.347\;[-0.429,-0.265]$ & $-0.045\;[-0.262,0.172]$ & $0.302\;[0.073,0.531]$ \\
+Equal pools & $-0.334\;[-0.459,-0.209]$ & $0.393\;[0.238,0.547]$ & $0.726\;[0.530,0.923]$ \\
+Sept. 16--30 & $-0.276\;[-0.391,-0.161]$ & $0.301\;[0.085,0.517]$ & $0.577\;[0.332,0.822]$ \\
+\bottomrule\end{tabular}
+\end{table}
+Equal pool weighting assigns $1/3$ to 1+0, $1/9$ to each blitz control and $1/6$ to each rapid control. All other estimates give retained controls equal weight. Dependence calculations use both player endpoints and repeated unordered pairs. Marginal intervals for two overlapping samples do not test the difference between them.
+
+\subsection{Last observed clock balance}
+The last clock annotation for the losing color was divided by the base time in seconds. This denominator excludes increments, even though increments affect the displayed clock. We required one valid clock annotation per ply. All time forfeits in the primary sample passed this check. A last balance above half the base is a descriptive threshold. It cannot label an individual game as abandoned.
+
+\begin{table}[H]\centering\small
+\caption{Time forfeits by window. High denotes a last balance strictly above half the base. Shares are weighted by game counts within each row.}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lrrrrrr}\toprule
+&\multicolumn{3}{c}{Moves 11--20}&\multicolumn{3}{c}{Moves 41--50}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Control & Total & High & High (\%) & Total & High & High (\%)\\\midrule
+1+0 & 528,649 & 152,104 & 28.77 & 1,971,402 & 291 & 0.01\\
+3+0 & 159,452 & 121,551 & 76.23 & 884,412 & 3,167 & 0.36\\
+3+2 & 125,445 & 69,732 & 55.59 & 224,268 & 4,392 & 1.96\\
+5+0 & 133,740 & 111,924 & 83.69 & 482,400 & 4,731 & 0.98\\
+10+0 & 118,798 & 108,625 & 91.44 & 142,639 & 10,828 & 7.59\\
+10+5 & 32,288 & 26,993 & 83.60 & 22,745 & 3,164 & 13.91\\\midrule
+All & 1,098,372 & 590,929 & 53.80 & 3,727,866 & 26,573 & 0.71\\\bottomrule
+\end{tabular}
+\end{table}
+Retaining only clock balances up to 50\%, 25\% or 10\% while keeping all board wins first violated the 25-game cell minimum in 10+5, 5+0 and 3+0, respectively, in the listed control order. We stopped at the first failure in each specification. No missing cell was replaced by zero and no control was silently dropped.
+
+\subsection{Earlier play and the response near 1500}
+For each player we counted eligible games encountered earlier in the archive on strictly earlier UTC dates in September, within the same rating pool and the six selected controls. History accumulation precedes the analysis restrictions on gap, band and duration window. The history sample uses September 16--30 so all players have at least 15 calendar days of potential observation. The proxy omits play before September and outside the sampled controls. It is neither account age nor the rating deviation. We avoided selecting games on rating changes after the outcome.
+
+Let $A_r$ be the equal-control response of White's score to a 100-point rating advantage in band $r$, over all durations with draws scored one half. The contrast $(A_{1300}+A_{1700})/2-A_{1500}$ measures the local dip. A positive estimate puts the center below the average of its two neighbors. It does not establish a global minimum or a causal effect of the starting rating.
+
+\begin{table}[H]\centering\small
+\caption{Depth of the local dip in percentage points per 100 rating points of advantage. The minimum earlier game count applies to each player. Intervals are marginal and account for shared players.}
+\begin{tabular}{llrr}\toprule
+Dates & Earlier games & Games analyzed & Dip [95\% interval]\\\midrule
+Sep.\ 1--30 & Unrestricted & 54,791,607 & $0.668\;[0.535,0.801]$\\
+Sep.\ 16--30 & Unrestricted & 27,465,049 & $0.643\;[0.455,0.830]$\\
+Sep.\ 16--30 & At least 5 & 24,909,462 & $0.306\;[0.097,0.516]$\\
+Sep.\ 16--30 & At least 10 & 23,862,261 & $0.350\;[0.130,0.569]$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The all-duration profiles use larger samples than the channel gradients. For the latter, requiring at least five or ten earlier games first failed the cell minimum in 10+5 or 1+0, respectively. Adding a 50\% clock cap in the second half of September also failed with zero, five or ten earlier games required. Thus the retained profile estimates cannot establish whether the stage-specific separation persists after either restriction.
 \end{document}
