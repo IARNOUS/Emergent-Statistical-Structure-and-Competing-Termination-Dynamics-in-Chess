@@ -1,0 +1,38 @@
+{
+  "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst",
+  "bytes": 33554432,
+  "sha256": "7c2626372b75d036eb8aebcdff122285c2c4299b37ebe0b64060264741152c1c",
+  "counts": {
+    "complete_games": 102776,
+    "eligible_games": 78529,
+    "capture_candidates": 2923,
+    "drawn_positions": 9367,
+    "informative_choices": 4524,
+    "preserved": 4465
+  },
+  "games": 603,
+  "board": {
+    "positions": 4175,
+    "repeated": 110,
+    "five_games": 23,
+    "rating_span_200": 93,
+    "span_and_different_choice": 40,
+    "matched_rows": 190
+  },
+  "board_control": {
+    "positions": 4342,
+    "repeated": 74,
+    "five_games": 5,
+    "rating_span_200": 53,
+    "span_and_different_choice": 18,
+    "matched_rows": 57
+  },
+  "board_control_halfmove": {
+    "positions": 4418,
+    "repeated": 38,
+    "five_games": 0,
+    "rating_span_200": 27,
+    "span_and_different_choice": 9,
+    "matched_rows": 22
+  }
+}
