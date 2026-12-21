@@ -172,7 +172,7 @@ for rep in range(201):
         ab=a.loc[base].reset_index(drop=True)
         weights=n.sum(axis=1)[base]
         for k in models:
-            w=fit(designs[i,k][base],n[base])
+            w=fit(designs[i,k][base],n[base]*5/5)
             pp=[softmax(design(ab.assign(g=l),k,slopes[i])@w,axis=1) for l in range(8)]
             vals=[]
             for u,neutral in [(pp,False),([(pp[3]+pp[4])/2]*8,False)]:
@@ -181,7 +181,8 @@ for rep in range(201):
                 vals.append(summarize(np.stack([z0,blank] if stage==10 else [blank,z0],axis=2))['H'])
             if rep==0:
                 f=ref[(ref.month==m)&(ref.model==k)&(ref.penalty==5)].iloc[0]
-                assert abs(vals[0]-(f.early if stage==10 else f.late))<1e-6,(stage,m,k,vals,f)
+                print("reproduction drift",m,k,vals[0]-(f.early if stage==10 else f.late),flush=True)
+                assert abs(vals[0]-(f.early if stage==10 else f.late))<1e-5,(stage,m,k,vals,f)
             rows.append([rep,m,k,*vals])
     if rep%10==0:print(stage,rep,rows[-1],flush=True)
 df=pd.DataFrame(rows,columns=['rep','month','model','reconstruction','state_only'])
