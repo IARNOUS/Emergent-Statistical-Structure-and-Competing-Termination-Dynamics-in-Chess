@@ -1,0 +1,15 @@
+{
+  "url": "https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst",
+  "bytes": 134217728,
+  "sha256": "5b93c8a3c9f579f0089aaf15db7a8d29dcdd263600233f28d05b2580347b0c6d",
+  "counts": {
+    "complete_games": 414207,
+    "eligible_games": 318479,
+    "capture_candidates": 11270,
+    "drawn_positions": 37259,
+    "informative_choices": 18520,
+    "preserved": 18280
+  },
+  "games": 2617,
+  "month": "10"
+}
