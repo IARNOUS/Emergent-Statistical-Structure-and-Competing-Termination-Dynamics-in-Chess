@@ -1,0 +1,42 @@
+name: Conditional model precision
+on:
+  push:
+    branches: [phase-y-review-checks]
+    paths: ['.github/workflows/phase-y-conditional.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  conditional:
+    timeout-minutes: 355
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy pandas==2.3.3
+      - name: Reconcile all counts and calculate paired scores
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENBLAS_NUM_THREADS: 1
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git fetch --depth=1 origin 12257b2db91887a11ba97fc86765974d1b8a4b25
+          git restore --source=FETCH_HEAD -- estimates
+          git fetch --depth=1 origin phase-u-results-50725897678-1
+          git show FETCH_HEAD:audit-contrasts.csv > audit-contrasts.csv
+          git fetch --depth=1 origin phase-u-conditional-50725932926
+          git show FETCH_HEAD:report/conditional.csv > conditional.csv
+          g++ -std=c++17 -O3 research_support/phase_o/gradient_extract.cpp -o "$work/scan"
+          python research_support/phase_y/stream.py | zstd -dc | "$work/scan" "$work"
+          python research_support/phase_y/conditional_precision.py "$work"
+          git switch -c phase-y-conditional-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f conditional-precision.csv
+          git commit -m "Report aggregate prediction and residual uncertainty"
+          git push origin HEAD
