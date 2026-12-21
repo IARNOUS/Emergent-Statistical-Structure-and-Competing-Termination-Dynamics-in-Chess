@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref,longtable,float}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\title{Supplementary information\\[4pt]\large Rating advantage across game lengths in chess wins on the board and by time forfeit}
+\author{Timothy Van Ryn \and Ibrahim Arnous}
+\date{}
+\graphicspath{{figures/}}
+\begin{document}\maketitle
+\section{Audit trail and frozen criteria}
+The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/main/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
+
+\noindent Frozen SHA-256 checks (split across lines for readability):
+\begin{quote}\small\ttfamily
+Board table: 57e6440c10036434095d1d24ec11c2aad\\0a9834c7f56f73bc0b49542d329f107\\
+Local comparator: a65a91d4b4b2bfbd87fe3d62897c39acf\\56f9c050340b4042a6477170f7beb60\\
+Gradient contrast: ba7a3cf028622f6877e16e4db0e946b93\\a791966f11cf11b62adee8d6bdfbc2b
+\end{quote}
+\section{Aggregate counts, baseline comparisons and diagnostics}
+The generated tables below read the original aggregate result CSV files. They do not refit the models or modify acceptance criteria. TV and KL are stage-mass weighted within groups and averaged equally across seven non-anchor bands and six controls. For gradient tests, individual intervals are descriptive marginal intervals; only the two pooled intervals constitute the Bonferroni family. Alternate window and pairing checks are descriptive. Incomplete groups are exposed as counts of completed controls, not removed from the primary support.
+\input{tables.tex}
+\clearpage
+\section{Transfer of board-ending odds}
+We first ask how often decisive board endings occur without checkmate. We standardize the eight signed gaps equally within control and rating band, using all eligible positive-length games as denominators. Ten five-move windows cover moves 6--55. November estimates anchor the nonmate log odds at the band starting at 1600 for each control and window. We add a linear term in mean rating, averaging slopes from the five other controls. This transfers only the slope. The implied odds multipliers per 100 points range from 1.1434 to 1.1515. The historical comparison includes 25,560,742 scored board endings outside the anchor band.
+
+We score the absolute probability error weighted by standardized board-ending mass across windows and averaged equally over 42 control--band combinations. We required mean error $S\le0.040$, at most 0.010 additional error over a local slope and improvement over the anchor alone for each control.
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{board_transfer.pdf}
+\caption{The shared slope improves on the anchor alone in all five archives. Lower values indicate better predictions. Panel B shows the extra error from sharing a slope across controls. Dashed lines mark the two prespecified ceilings. Shading identifies September 2025, the historical test. November 2026 supplied the fitted values.}
+\label{fig:transfer}
+\end{figure}
+In September 2025 the shared model passes all three criteria: $S=0.0283122$, local error 0.0233745, and cost 0.0049377. The anchor alone gives 0.1393095, and shared error is lower in all six controls. The full November lookup gives 0.0086420, substantially more accurate than the scalar model (Fig.~\ref{fig:transfer}); the contribution is the compact shared-slope approximation, not superiority to flexible forecasts. The shared scalar reduces anchor error by 79.7\%, but its error is 21.1\% higher than the local scalar's and 3.28 times that of the lookup. The 10+5 sharing cost is 0.01230, exceeding the pooled tolerance, even though its shared error is 0.03430. The result is a compact approximation with a measured sharing cost, not an exact universal slope or a demonstrated equivalence.
+
+\subsection{Estimation and scoring}
+For control $c$, rating band $R$, and signed gap $g$, let $N_{cRg}$ count positive-length eligible games. Let $B_{cRg,w,k}$ count board-decisive games in five-move window $w$ and category $k\in\{M,N\}$ (mate or nonmate). The ten evaluated windows are moves 6--10 through 51--55. Standardize gap composition before conditioning:
+\begin{equation}
+ Q_{cRwk}=\frac18\sum_g\frac{B_{cRg,w,k}}{N_{cRg}},\qquad
+ W_{cRw}=Q_{cRwM}+Q_{cRwN},\qquad
+ p_{cRw}=\frac{Q_{cRwN}}{W_{cRw}}.
+\end{equation}
+All eight gap strata must be observed and each scored stage must have positive standardized board mass. The eight rating bands have lower endpoints 600 through 2000, giving 480 pregame strata across six controls. The probability $p$ is standardized and conditional, rather than a raw fraction, a cause-specific hazard or a pregame forecast. The holdout contains 55,277,893 positive-length eligible denominator records on these strata; 32,802,347 board endings fall in the scored windows, including the anchor band, and 25,560,742 are in the scored non-anchor groups.
+
+Training uses a half-count correction in the original 14-duration-bin, five-category joint table; the smoothed probability $\tilde p$ follows the same standardization and normalization. Let $a_{cw}=\operatorname{logit}\tilde p^{\rm Nov}_{c,1600,w}$ and $x_R=(R-1600)/500$. The November-fitted local slope minimizes equal-cell squared deviations of anchored smoothed log odds:
+\begin{equation}
+ \hat\beta_c=\arg\min_b\sum_{R\ne1600,w}
+ [\operatorname{logit}\tilde p^{\rm Nov}_{cRw}-a_{cw}-bx_R]^2.
+\end{equation}
+Define the shared slope $\hat\beta_{-c}=\frac15\sum_{d\ne c}\hat\beta_d$. The frozen shared prediction is
+\begin{equation}
+ \hat p_{cRw}=\operatorname{logit}^{-1}(a_{cw}+\hat\beta_{-c}x_R).
+ \label{eq:scalar}
+\end{equation}
+The anchor is learned from the target control in November; only its slope is held out of that control's estimation. The control-specific comparator uses $\hat\beta_c$ with exactly the same anchor and fitting objective. For a 100-point rating increase, fitted odds change by $\exp(\hat\beta_{-c}/5)$, not a constant change in probability. Six leave-control-out multipliers span 1.1434--1.1515; control-specific slopes are more heterogeneous. Target data do not select new coefficients.
+
+Define stage-weighted binary total variation (TV) error,
+\begin{equation}
+ T_{cR}=\frac{\sum_w W_{cRw}|p_{cRw}-\hat p_{cRw}|}{\sum_w W_{cRw}},
+ \qquad T=\frac1{42}\sum_{c,R\ne1600}T_{cR}.
+\end{equation}
+Stage weights are target standardized board mass and group weights are equal. Weighted binary Kullback--Leibler (KL) divergence is also reported. The locked gate requires shared error $S\le0.040$, sharing cost $S-T_{\rm local}\le0.010$, and lower shared error than the no-rating anchor in each control. These are practical thresholds, not confidence limits.
+
+\section{Reproduction and limitations}
+The original frozen coefficient and prediction CSVs, all 294 group/model scores, 12 control-level estimates and pooled covariance, the full fixed-window and cause-level sensitivity grid, historical deviations, player-split diagnostics and compressed aggregate histogram are preserved in the result branch. The aggregate counts do not constitute independent games. Dyadic inference invokes dependence through shared endpoints; it does not guarantee coverage under unrestricted dependence, and archived months may share players. The target data were not used to estimate primary predictions or to choose windows, but the development archives were used repeatedly. Earlier A--K analyses and unsuccessful alternatives are archived separately rather than interpreted as new independent tests. The study does not identify a causal clock or decision mechanism and does not claim generality beyond the fixed near-equal rating support and platform.
+
+\clearpage
+\section{Exploratory reconstruction from preterminal positions}
+The following analyses were developed after review of the original results. No new observations from the historical test archive enter these fits. We use four development months and rotate the month left out for prediction. Calendar direction varies by fold. The folds share training months, and players may appear in multiple months.
+
+\subsection{Sampling and support}
+We used the first verified 512\,MiB compressed chunk in each archive for the original engine sample, selecting approximately one game in forty by a seeded random draw before checking eligibility or the presence of evaluation tags. Of 104,549 eligible games, 9,258 carried evaluation tags. We reconstructed the positions independently. We excluded 4,200 games that had ended by move 10 and 141 games with clock anomalies. This left 100,208 positions after move 10 and 28,134 positions after move 40. The late group is a subset of the early group in this first sample.
+
+The original late training folds had between one and three empty control--rating--gap cells among 336 cells, and 130--135 with fewer than 25 games. To improve coverage, we extended the frame to the first two verified chunks of each development archive. Among games still active after Black's 40th move, uniform reservoir sampling selected up to 110 games without replacement in each control--band--gap cell per month. Neither engine evaluations nor subsequent outcomes determined selection among eligible survivors. The two samples can overlap. The early analysis remains unchanged. All larger-sample counts refer to the replacement late sample alone.
+
+For each sampled game in stratum $h$ (including month), let $N_h$ be the number of eligible survivors and $n_h$ the number drawn. We use inverse inclusion weights $N_h/n_h$, normalized to average one separately in the training and scoring samples. A few records were dropped by subsequent quality checks. These weights correct the planned sampling rates, but cannot correct potential time-of-month bias, selective missingness or repeated participants. The within-cell effective size across training months is $(\sum_i w_i)^2/\sum_i w_i^2$. The minimum-size criterion concerns games still at risk across all outcomes in each training fold. It gives no guarantee on the count of any particular subsequent ending.
+
+\subsection{Position measurements and model}
+At each landmark, White is to play. Stockfish 17 evaluated the current position and the positions one and two plies earlier. Each search used one thread, 600 nodes and a cleared 1\,MiB hash. We capped scores at $\pm 1{,}200$ centipawns, mapping forced mates to the corresponding endpoint. We grouped scores from White's perspective at $-250,-60,60,250$ centipawns. We counted legal captures, checks or promotions for White, using three bins (0, 1--3, 4 or more). A separate binary indicator for each player records a deterioration of at least 100 centipawns on their previous move. The tactical count measures forcing options, and the score swings are noisy proxies for decision quality. Position strings omit repetition history.
+
+In the original sample we repeated searches at 3,600 nodes for every 25th eligible sampled record reaching a landmark. Among 4,000 early and 1,144 late positions, the two budgets agreed on 79.8\% and 89.8\% of position bands. Only 52.7\% of positive shallow-search error flags at either landmark were also positive at the larger budget. The larger search remains an imperfect reference.
+
+Balance state distinguishes which player leads by at least 10\% of the initial budget plus increments earned, or whether neither does. A second indicator records whether either balance is below one quarter of that budget. We fit separate multinomial logistic models at the two landmarks. Outcomes during the next ten moves are a board win or clock win by either color, draw, or continuation. The rating model uses control, rating band, their interaction, and the gap rescaled by the training band's pregame logit-score slope relative to its control mean, allowing a separate coefficient per control. The pregame score credits a draw as one half. Each fit minimizes summed negative log likelihood plus $5\|w\|^2/2$. Successive models add clock state and its control interaction, position band and its clock and control interactions, and forcing or error categories with their position interactions. The full model includes both additions. All models use identical samples within a comparison.
+
+\subsection{From forecasts to aggregate response}
+Let $Z$ denote the measured state and $X$ the control, rating band, gap and landmark. We integrate the predicted six-outcome vector over the training distribution of $Z$ conditional on $X$. Add 50 pseudo-observations drawn from the same control, band and landmark pooled across gaps. Within each ending channel, divide integrated White-win probability by integrated decisive probability. Apply the primary rating contrasts to these reconstructed ratios. This procedure supplies the two landmark distributions empirically. It does not simulate the path between them.
+
+We first substitute the enlarged late state distribution while keeping the fitted coefficients from the original sample. We then refit the same model specification using the enlarged late training sample. Both are evaluated on the enlarged late test sample. In sensitivity checks we use 0, 5 or 200 pseudo-observations at move 40 and keep the original 50 at move 10. All errors are exploratory point estimates. The primary dyadic intervals do not apply here.
+
+\begin{table}[H]\centering\small
+\caption{Expanded risk sets and reconstruction by held-out development month. The minimum is over 336 training groups. All $H$ estimates are multiplied by 1,000. The fixed fit reuses the original coefficients with expanded states. Refit uses the same model specification on the expanded sample.}
+\begin{tabular}{lrrrrr}\toprule
+Test month & Usable late & Minimum & Observed & Fixed & Refit\\\midrule
+January &36,235&74&6.309&$-1.358$&$-1.192$\\
+September &36,040&79&6.864&$-0.027$&0.266\\
+October &35,998&90&5.301&0.350&$-0.198$\\
+November &36,210&71&6.194&0.357&0.102\\\bottomrule
+\end{tabular}
+\end{table}
+
+The two-chunk frame contained 2,254,170 eligible survivors across four months. Of 145,098 sampled games from this frame, 144,483 passed quality checks. The minimum effective sample size across late training groups was 71. For late pooling strengths 0, 5, 50 and 200 the mean refitted $H$ values were respectively 0.000544, 0.000236, $-0.000255$ and $-0.000276$. None approached the observed development mean of 0.006167.
+
+\begin{table}[H]\centering\small
+\caption{Mean negative log probability of the observed next-window outcome. Lower is better. The two feature additions after position were evaluated separately before combination.}
+\begin{tabular}{lrr}\toprule
+Inputs & Move 10 & Move 40\\\midrule
+Ratings and control &0.59929&1.40711\\
+Add clocks &0.59554&1.27626\\
+Add position to clocks &0.57956&1.13024\\
+Position and forcing options &0.57874&1.12140\\
+Position and recent score changes &0.57878&1.12728\\
+All inputs &0.57801&1.11880\\\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Visual appendix}
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{holdout_rating_response.pdf}
+\caption{September 2025 test. Each point shows late minus early rating-gap response in percentage points per 100 signed rating points. The axes are shared across all six controls. The low final clock point in 10+5 contributes to the negative clock gradient in that control.}
+\label{fig:detail}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Development months. Rating-gap response in percentage points per 100 rating points. Pregame score includes draws. The other four columns describe White wins among decisive endings in the indicated channel and window. Entries average six controls and four development months equally.}
+\label{tab:profiles}
+\begin{tabular}{rrrrrr}\toprule
+ & & \multicolumn{2}{c}{Board} & \multicolumn{2}{c}{Clock}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Midpoint & Pregame & Early & Late & Early & Late\\\midrule
+900  &9.55&9.28&11.81&9.50&7.37\\
+1100 &7.89&7.37&9.45&6.91&6.70\\
+1300 &7.29&7.02&8.26&5.63&6.27\\
+1500 &6.98&6.86&7.81&4.26&5.78\\
+1700 &7.97&8.60&8.70&5.16&6.38\\
+1900 &9.21&10.47&10.06&5.35&7.45\\
+2100 &10.65&12.79&11.60&7.38&9.27\\\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Additional exploratory tests}
+All analyses below were specified after inspection of the historical results. They do not change the two primary decisions. The four development months rotate as test folds for the landmark analysis. Their training samples overlap and the resulting spread across folds is descriptive.
+
+\subsection{Changing the rating dependence}
+Each landmark has its own six-outcome coefficient matrix. Write $v=(r_R-15)/6$ so that $v$ runs from $-1$ to $1$. Starting from the original full specification we add either $gv$, both $gv$ and $g(v^2-4/9)$, or seven products of the raw gap $g$ and the rating-band indicators. We then successively add products of $g$ with clock categories and their band interactions, with position categories and their band interactions, and with control by band. All such terms enter each outcome logit. Ridge penalties apply to all coefficients using the archived indicator coding. Two simpler baselines use only control, band, their interactions, raw gap and control by gap, with or without $gv$. We repeated the most flexible model at two additional penalty strengths. Table~S2 reports all specifications.
+
+\begin{table}[H]\centering\small
+\caption{Mean across four monthly folds. The two signed contributions sum to $H$ before rounding. All three contrast columns are in thousandths. Loss is per game at the indicated landmark. RMSE is the mean across folds of the root mean square error across 168 control, band, window and channel responses in probability units. Lower loss and lower RMSE are better.}
+\input{variants.tex}
+\end{table}
+For the band model we standardized the training distribution of observed positions and clock states across the eight gaps within each control, band and landmark. This keeps the fitted response to gap and removes differences in state composition across gaps. Mean $H$ changed from 0.005408 to 0.005414. Conversely, averaging the two central-gap prediction vectors at each state and applying that same vector to all gaps, while retaining gap-specific state frequencies, gave $-0.000020$. The latter term ranged from $-0.000884$ to $+0.000698$ across months. Its small average can mask cancellation. The two operations act on fitted probabilities before conditioning on decisive exits. Their effects need not add. Neither operation intervenes on players.
+
+\subsection{Reconstruction with fixed margins}
+Can the changing frequencies of winners and endings account for this result? Within each decisive stratum let $u$ be the clock share, $p$ the White-win fraction and $\ell$ the log odds ratio linking White victory to a clock ending. With $\sigma$ the logistic function,
+\[
+ q_B=\sigma(b),\quad q_C=\sigma(b+\ell),\quad
+ (1-u)\sigma(b)+u\sigma(b+\ell)=p.
+\]
+For any finite $\ell$ the last expression increases continuously from zero to one with $b$, giving a unique solution for $0<p<1$. We therefore keep both observed margins in every cell and replace $\ell$ by its unweighted average across the eight signed gaps, leaving control, band and stage free. We separately average over stages or over rating bands. These are descriptive standardizations using the observed outcomes.
+
+In September 2025, the resulting $H$ values were $-0.000026$, $-0.000065$ and $-0.000076$, respectively. All three replacements left less than 2\% of the observed magnitude in every month. Under these replacements, variation of the margins alone contributes little. The operation explicitly removes variation from a quantity closely related to the target, so it localizes the association without explaining why players generate it.
+
+For each month we formed 672 two-by-two tables (six controls, seven bands, eight gaps, two stages). Each had four positive counts. We solved for the board intercept by bisection and checked the reconstructed marginal probability to $10^{-10}$. The unaltered tables reproduce every primary control gradient difference. Replacing log odds ratios is a mathematical restriction within each archive, without a training sample or causal interpretation.
+\input{margins.tex}
+\clearpage
+\subsection{Full-count conditional models}
+\input{conditional.tex}
+
+\paragraph{Allowing the gap slopes to vary by control.}
+We also fit an intercept and signed-gap slope separately for each of the $6\times7\times2\times2=168$ combinations of control, band, stage and ending. This replaces the shared band terms with control-specific terms. The model still uses a linear logit across the eight signed gaps within each combination. We use all four development months to predict September 2025 and, separately, the other three months for each development fold. Table~\ref{tab:extra} reports point estimates. The training sets overlap.
+
+\begin{table}[H]\centering\small
+\caption{Observed and reconstructed separation with control-specific slopes. Contributions and totals are multiplied by 1,000. Each pair of columns gives the observed value followed by the fitted value.}\label{tab:extra}
+\begin{tabular}{lrrrrrr}\toprule
+&\multicolumn{2}{c}{Early}&\multicolumn{2}{c}{Late}&\multicolumn{2}{c}{Total}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Archive & Obs. & Fit & Obs. & Fit & Obs. & Fit\\\midrule
+Jan.\ 2026 & 5.511 & 4.711 & 0.798 & 0.938 & 6.309 & 5.649\\
+Sep.\ 2026 & 5.586 & 4.687 & 1.278 & 0.942 & 6.864 & 5.630\\
+Oct.\ 2026 & 4.659 & 5.125 & 0.642 & 1.215 & 5.301 & 6.340\\
+Nov.\ 2026 & 4.436 & 5.154 & 1.758 & 0.695 & 6.194 & 5.849\\\midrule
+Sep.\ 2025 & 4.880 & 4.919 & 1.081 & 0.948 & 5.961 & 5.867\\\bottomrule
+\end{tabular}
+\end{table}
+In September 2025, conditional log loss changed from 0.689311 to 0.689304 and root mean square error across the underlying responses from 0.014479 to 0.013454. These scores condition on the observed ending. The improvement in the late contribution varied by month. In October 2026, the absolute late error was slightly larger with control-specific slopes than with shared band terms.
+
+\subsection{Dependence and sensitivity of the contrast}
+\input{robust.tex}
+\IfFileExists{audit-supp.tex}{\input{audit-supp.tex}}{}
+\end{document}
