@@ -2,6 +2,16 @@
 
 An empirical complexity-science investigation of population-level rating response, duration and competing termination categories in online chess. Large-scale analysis, reproducibility checks and model development using the Lichess open database.
 
+## December 20 review draft
+
+**Opposing skill gradients in chess victories on the board and on the clock**
+
+[Manuscript](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/phase-s-illustrated-50685050777-1/phase-s-illustrated/Chess_Skill_Dependent_Organization_Manuscript.pdf) · [Supplement](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/phase-s-illustrated-50685050777-1/phase-s-illustrated/Chess_Skill_Dependent_Organization_Supplement.pdf) · [Plots and source tables](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-illustrated-50685050777-1/phase-s-illustrated) · [Phase T code and interpretation](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-s-visual-review/research_support/phase_t)
+
+The historical primary contrasts are unchanged. Exploratory analyses find the clock gradient above the board gradient in 30 of 30 correlated month and control combinations. In September 2025, games ending on moves 11–20 contribute 82% of the fitted separation. A conditional model nearly recovers the total while assigning too much to early endings. The data do not establish a unique decision mechanism.
+
+The linked review PDF reports point estimates for additional sensitivity analyses. [Dyadic replay](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50684268502) and [interval build](https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50717127119) track the separate uncertainty update. Only a successful build produces the branch `phase-t-intervals-50684268502`. This is a working paper.
+
 ## Research status — December 19, 2026
 
 - **A. Replication:** November extraction and central descriptive/fit replication complete (95,146,393 raw games; a 28-game strict-vs-half-open cutoff difference internally reconciled in Phase K).
