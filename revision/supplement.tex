@@ -281,6 +281,8 @@ The last column provides a separate check on sample variation. We drew 200 multi
 
 For an additional comparison with the observed four-month mean, let $s_{mB}$ and $s_{mC}$ denote the archived standard errors of the two monthly gradients. The standard deviation of the average observed difference is bounded above by $\sum_m(s_{mB}+s_{mC})/4$ on substituting estimated errors. Adding this quantity to the fitted standard error gives a conservative scale for the signed reconstruction error without assuming that the samples are independent. This comparison uses a normal approximation and treats the calibration slopes as fixed. It does not cover systematic errors in measuring a position.
 
+In percentage points, the observed four-month mean minus the original reconstruction was $0.642$ (conservative 95\% interval $[0.257,1.028]$). The flexible model reduced the point estimate to $0.076$, but its interval $[-1.358,1.510]$ admits large errors in either direction. For the state distribution alone the difference was $0.619$ $[0.279,0.958]$. The measured states alone therefore fell short of the observed contrast under this specification.
+
 \subsection{Uncertainty for the conditional winner models}
 For the two categorical models we combined the four development archives in one replay and matched the counts for both colors in each of the 1,344 analysis cells. The analysis used the same player key across months and colors. We fitted each binomial logit in a full-rank parameterization, with a reference band for the model sharing band effects across controls. Let $L_j$ be the fixed coefficient of cell $j$ in a signed contribution, $p_j$ its fitted White-win probability, and $x_j$ its design vector. For a training game $i$ in cell $j$ the prediction score is
 \[
