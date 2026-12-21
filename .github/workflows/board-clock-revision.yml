@@ -17,10 +17,11 @@ jobs:
           git fetch --depth=1 origin phase-u-results-50725897678-1
           cd revision
           for t in contrasts profiles reserves; do git show FETCH_HEAD:audit-$t.csv > audit-$t.csv; done
+          mv platform.py plot_audit.py
           pip install matplotlib
           cp -r ../phase-s-illustrated/figures .
           cp ../phase-s-illustrated/{tables,variants,conditional,robust,margins}.tex .
-          python platform.py
+          python plot_audit.py
           mkdir -p qa
           for f in main supplement; do
             for iteration in 1 2 3; do
@@ -47,7 +48,7 @@ jobs:
           PY
           cp main.pdf Chess_Rating_Advantage.pdf
           cp supplement.pdf Chess_Rating_Advantage_Supplement.pdf
-          zip -q -r Chess_Rating_Advantage_Source.zip *.tex figures/*.pdf platform.py audit-*.csv
+          zip -q -r Chess_Rating_Advantage_Source.zip *.tex figures/*.pdf plot_audit.py audit-*.csv
           git switch -c board-clock-pdf-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
