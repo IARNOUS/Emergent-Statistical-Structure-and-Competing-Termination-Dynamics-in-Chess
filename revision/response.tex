@@ -7,31 +7,22 @@
 \setlength{\parskip}{5pt}
 \newcommand{\point}[2]{\par\medskip{\large\bfseries\color{ink}#1\quad #2}\par\nobreak}
 \begin{document}
-{\LARGE\bfseries Response to the fourth review}\par
-{\large Rating advantage, game length and the way chess games end}\par
+{\LARGE\bfseries Response to the fifth review}\par
+{\large Competitive complexity in chess: how rating advantage depends on level, length and ending}\par
 Timothy Van Ryn and Ibrahim Arnous\par
 \hrule
 \medskip
-Thank you for identifying the distinction between changes in composition across stages and across rating bands. We made the requested check using the archived cell counts. We retained the original five eligible controls and eight signed rating gaps. We did not select new games or fit new models.
+Thank you for identifying the ambiguity in the fixed-share result. We retained the existing September sample, outcomes, weights and contrasts. The only additional calculation estimates the precision of the combined fixed-share gradient.
 
-\point{1}{Holding board shares fixed}
-For each control and signed gap, we averaged checkmate shares equally over the seven rating bands and the two stages. We then used that single share in all seven bands. The reference therefore preserves gap and control differences. Section 4.6 and Supplement Section 12 give the construction and a control-by-control table.
+\point{1}{What the 69\% comparison holds fixed}
+The abstract and conclusion now specify that the mix of checkmates and other board wins is held fixed across rating bands and between short and long games. Within each control and signed gap we use the equal-weight mean of fourteen shares, one for each combination of seven bands and two stages. Both the stage composition term and the rating composition term are excluded from the standardized gradient.
 
-\begin{center}\small
-\begin{tabular}{lrr}\toprule
-Contribution & Percentage points & Share of decline\\\midrule
-Change in mix between stages & $-0.047$ & 14.5\%\\
-Variation in mix across rating bands & $-0.054$ & 16.8\%\\
-Checkmate with fixed shares & $-0.135$ & 42.1\%\\
-Other board wins with fixed shares & $-0.085$ & 26.6\%\\\midrule
-Board gradient & $-0.321$ & 100.0\%\\\bottomrule
-\end{tabular}
-\end{center}
-The combined fixed-share contribution was $-0.220$ percentage points (68.7\% of the decline). The original 85.5\% included the rating composition term. The fixed-share checkmate contribution remained negative in all five controls. Other board wins contributed $+0.004$ in 10+0. The new terms are descriptive estimates. Intervals for the previous decomposition cannot be transferred to them.
+\point{2}{Approximate uncertainty}
+Section 4.6 and Supplement Section 12 report a fixed-share gradient of $-0.220$ percentage points with an approximate 95\% interval of $[-0.296,-0.144]$. The standard error is 0.03866 points. We computed it from the archived counts under an independent-game model with fixed weights. Summing squared independent-game scores gave the same variance. The original player-adjusted standard errors were about 4\% higher for the primary gradients. We cannot assume the same adjustment here. The interval does not incorporate repeated players or uncertainty in the weights and does not apply to the 69\% ratio.
 
-\point{2}{What the clock filter changes}
-In 1+0 and 3+2 the above-half group accounted for 83\% of the reduction and 47\% of the original clock gradient. The centered contribution was slightly negative. These calculations compare the same games against different reference win rates. We now state explicitly that the 0.059 and 0.295 components have no separate intervals. The total reduction was 0.354 points with a paired 95\% interval of 0.161 to 0.547. The reason for stopping remains unknown.
+\point{3}{Discussion}
+The Discussion now states that the original board estimate includes changes in the mix of checkmates and other board wins. Those changes account for approximately 31\% of the decline in the five eligible controls under the stated weighting convention.
 
-\point{3}{Wording and scope}
-The abstract says that the restricted clock gradient fell to near zero. Section 4 reports the estimate of $-0.045$ and its marginal 95\% interval of $[-0.262,0.172]$. We consolidated the exploratory labels in the introduction and described data handling. The December protocol is a separate draft. We make no claim of prospective validation.
+\point{4}{Title and scope}
+We adopted the proposed title and defined competitive complexity in the introduction as the joint dependence of the predictive value of rating advantage on competitive level, game length and type of ending. The term describes a pattern in the observed outcomes and makes no claim about a specific behavioral mechanism.
 \end{document}
