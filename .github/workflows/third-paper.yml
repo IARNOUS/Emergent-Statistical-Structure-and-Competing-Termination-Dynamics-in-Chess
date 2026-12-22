@@ -1,4 +1,4 @@
-name: Typeset third review
+name: Verify final third review
 on:
   push:
     branches: [chess-third-review]
