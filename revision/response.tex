@@ -7,25 +7,31 @@
 \setlength{\parskip}{5pt}
 \newcommand{\point}[2]{\par\medskip{\large\bfseries\color{ink}#1\quad #2}\par\nobreak}
 \begin{document}
-{\LARGE\bfseries Response to the third review}\par
+{\LARGE\bfseries Response to the fourth review}\par
 {\large Rating advantage, game length and the way chess games end}\par
 Timothy Van Ryn and Ibrahim Arnous\par
 \hrule
 \medskip
-Thank you for pointing out that a contribution to an aggregate gradient can change when the mix of games changes. We used the archived cell counts and existing uncertainty estimates for the requested breakdowns. We did not select additional September games or fit new models. All quantities below are in percentage points per 100 points each of signed rating gap and mean rating.
+Thank you for identifying the distinction between changes in composition across stages and across rating bands. We made the requested check using the archived cell counts. We retained the original five eligible controls and eight signed rating gaps. We did not select new games or fit new models.
 
-\point{1}{Clock composition and response}
-We removed the claim that the positive clock estimate came from the lower-balance group. The $+0.340$ contribution includes both the changing frequency of that group and its winner response. No control supported a 50\% split on the original eight-bin grid. We applied the board identity wherever both groups met the minimum count. With two gap bins, 3+2, 5+0, 10+0 and 10+5 gave a composition term of $+0.070$ ($-0.187$ to $0.327$) and a within-group term of $-0.028$ ($-0.352$ to $0.297$). The estimates are too imprecise to establish which component dominates. Supplement Section 12 gives all supported comparisons and the pooled estimates.
+\point{1}{Holding board shares fixed}
+For each control and signed gap, we averaged checkmate shares equally over the seven rating bands and the two stages. We then used that single share in all seven bands. The reference therefore preserves gap and control differences. Section 4.6 and Supplement Section 12 give the construction and a control-by-control table.
 
-\point{2}{Three balance groups on the same sample}
-The main text now compares both cutoffs in 1+0 and 3+2 using the same eight gap bins. With all forfeits in the denominator, the contributions were $+0.640$, $+0.045$ and $-0.054$ in ascending order of balance. To explain what filtering changes, we also compared each excluded group with retained games in the same cell. Balances above 10\% through 50\% accounted for 0.059 of the 0.354-point reduction and balances above 50\% accounted for 0.295. Supplement Section 12 shows both calculations. Neither identifies the reason for stopping.
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Contribution & Percentage points & Share of decline\\\midrule
+Change in mix between stages & $-0.047$ & 14.5\%\\
+Variation in mix across rating bands & $-0.054$ & 16.8\%\\
+Checkmate with fixed shares & $-0.135$ & 42.1\%\\
+Other board wins with fixed shares & $-0.085$ & 26.6\%\\\midrule
+Board gradient & $-0.321$ & 100.0\%\\\bottomrule
+\end{tabular}
+\end{center}
+The combined fixed-share contribution was $-0.220$ percentage points (68.7\% of the decline). The original 85.5\% included the rating composition term. The fixed-share checkmate contribution remained negative in all five controls. Other board wins contributed $+0.004$ in 10+0. The new terms are descriptive estimates. Intervals for the previous decomposition cannot be transferred to them.
 
-\point{3}{Contributions within board categories}
-The five-control board gradient was $-0.321$. The share of checkmates contributed $-0.047$, the change within checkmates $-0.165$ and the change within other board wins $-0.109$. Checkmates supplied 60\% of the within-type term. Both within-type components were negative in each supported control. We report the parts as point estimates and retain the player-adjusted interval for their sum.
+\point{2}{What the clock filter changes}
+In 1+0 and 3+2 the above-half group accounted for 83\% of the reduction and 47\% of the original clock gradient. The centered contribution was slightly negative. These calculations compare the same games against different reference win rates. We now state explicitly that the 0.059 and 0.295 components have no separate intervals. The total reduction was 0.354 points with a paired 95\% interval of 0.161 to 0.547. The reason for stopping remains unknown.
 
-\point{4}{Abstract and presentation}
-The abstract distinguishes the two prespecified gradients from exploratory analyses. We flag the 1+0 board interval crossing zero and move the conditional transfer model and its table to Supplement Section 13. Only a brief stability comparison remains in the main text.
-
-\point{5}{Prospective validation}
-The manuscript makes no claim of independent preregistration or of a December replication. A separate draft protocol specifies the three suggested targets. A prospective test would require a dated deposit before access to the new archive.
+\point{3}{Wording and scope}
+The abstract says that the restricted clock gradient fell to near zero. Section 4 reports the estimate of $-0.045$ and its marginal 95\% interval of $[-0.262,0.172]$. We consolidated the exploratory labels in the introduction and described data handling. The December protocol is a separate draft. We make no claim of prospective validation.
 \end{document}
