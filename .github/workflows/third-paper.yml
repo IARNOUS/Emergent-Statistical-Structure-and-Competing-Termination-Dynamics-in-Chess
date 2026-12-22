@@ -1,0 +1,76 @@
+name: Typeset third review
+on:
+  push:
+    branches: [chess-third-review]
+    paths: ['.github/workflows/third-paper.yml']
+permissions:
+  contents: write
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Typeset and inspect
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra poppler-utils python3-pil
+          set -euo pipefail
+          git fetch --depth=1 origin phase-u-results-50725897678-1
+          cd revision
+          for t in contrasts profiles reserves; do git show FETCH_HEAD:audit-$t.csv > audit-$t.csv; done
+          mv platform.py plot_audit.py
+          pip install matplotlib pandas
+          git fetch --depth=1 origin phase-y-results-50751584595-1
+          git show FETCH_HEAD:review-estimates.csv > review-estimates.csv
+          git show FETCH_HEAD:review-support.csv > review-support.csv
+          git fetch --depth=1 origin phase-y-player-50752420334-1
+          git show FETCH_HEAD:report/dyadic.csv > dyadic.csv
+          git fetch --depth=1 origin phase-y-conditional-50752658435-1
+          git show FETCH_HEAD:conditional-precision.csv > conditional-precision.csv
+          git fetch --depth=1 origin phase-y-refit-40-50752011326-1
+          git show FETCH_HEAD:report/stage40.csv > stage40.csv
+          git fetch --depth=1 origin 54cf93f6bf69c218ae95edb12584d133e7b7199f
+          git show FETCH_HEAD:research_support/phase_y/aggregate/stage10.csv > stage10.csv
+          git show FETCH_HEAD:research_support/phase_y/EVIDENCE.md > EVIDENCE.md
+          git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          git show FETCH_HEAD:phase-p-publication/figures/gradient_archive_comparison.csv > archive-gradients.csv
+          git fetch --depth=1 origin phase-z-results-50902117699-1
+          for t in grid results support; do git show FETCH_HEAD:split-$t.csv > split-$t.csv; done
+          python parts.py
+          python make_review.py
+          cp -r ../phase-s-illustrated/figures .
+          cp ../phase-s-illustrated/{tables,variants,conditional,robust,margins}.tex .
+          python plot_audit.py
+          mkdir -p qa
+          for f in main supplement response; do
+            for iteration in 1 2 3; do
+              pdflatex -halt-on-error -interaction=nonstopmode "$f.tex" > "$f-build.log" || { tail -50 "$f-build.log"; exit 1; }
+            done
+            grep -E 'Warning|Overfull' "$f.log" || true
+            if grep -E 'undefined references|Citation .* undefined|Reference .* undefined' "$f.log"; then exit 1; fi
+            pdfinfo "$f.pdf" | grep Pages
+            pdftotext -layout "$f.pdf" "qa/$f.txt"
+            pdftoppm -scale-to 580 -png "$f.pdf" "qa/$f"
+          done
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for f in ['main','supplement','response']:
+              pages=sorted(Path('qa').glob(f+'-*.png'))
+              for i in range(0,len(pages),6):
+                  sheet=Image.new('RGB',(984,854),'#dddddd')
+                  for j,p in enumerate(pages[i:i+6]):
+                      a=Image.open(p)
+                      a.thumbnail((322,420))
+                      sheet.paste(a,(j%3*328,j//3*427))
+                  sheet.save('qa/%s-%s.jpg'%(f,i),quality=86)
+          PY
+          cp main.pdf Chess_Rating_Advantage.pdf
+          cp supplement.pdf Chess_Rating_Advantage_Supplement.pdf
+          cp response.pdf Chess_Reviewer_Response.pdf
+          zip -q -r Chess_Rating_Advantage_Source.zip *.tex figures/*.pdf plot_audit.py make_review.py parts.py *.csv EVIDENCE.md
+          git switch -c chess-third-results-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f board-parts.csv clock-parts.csv Chess*.pdf Chess*.zip qa/*.jpg qa/*.txt
+          git commit -m "Publish revised manuscript, supplement, editable sources and page proofs"
+          git push origin HEAD
