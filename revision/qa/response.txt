@@ -1,0 +1,46 @@
+Response to the third review
+Rating advantage, game length and the way chess games end
+Timothy Van Ryn and Ibrahim Arnous
+Thank you for pointing out that a contribution to an aggregate gradient can change when the mix of
+games changes. We used the archived cell counts and existing uncertainty estimates for the requested
+breakdowns. We did not select additional September games or fit new models. All quantities below
+are in percentage points per 100 points each of signed rating gap and mean rating.
+
+1   Clock composition and response
+We removed the claim that the positive clock estimate came from the lower-balance group. The +0.340
+contribution includes both the changing frequency of that group and its winner response. No control
+supported a 50% split on the original eight-bin grid. We applied the board identity wherever both
+groups met the minimum count. With two gap bins, 3+2, 5+0, 10+0 and 10+5 gave a composition
+term of +0.070 (−0.187 to 0.327) and a within-group term of −0.028 (−0.352 to 0.297). The estimates
+are too imprecise to establish which component dominates. Supplement Section 12 gives all supported
+comparisons and the pooled estimates.
+
+2   Three balance groups on the same sample
+The main text now compares both cutoffs in 1+0 and 3+2 using the same eight gap bins. With all
+forfeits in the denominator, the contributions were +0.640, +0.045 and −0.054 in ascending order of
+balance. To explain what filtering changes, we also compared each excluded group with retained games
+in the same cell. Balances above 10% through 50% accounted for 0.059 of the 0.354-point reduction
+and balances above 50% accounted for 0.295. Supplement Section 12 shows both calculations. Neither
+identifies the reason for stopping.
+
+3   Contributions within board categories
+The five-control board gradient was −0.321. The share of checkmates contributed −0.047, the change
+within checkmates −0.165 and the change within other board wins −0.109. Checkmates supplied 60%
+of the within-type term. Both within-type components were negative in each supported control. We
+report the parts as point estimates and retain the player-adjusted interval for their sum.
+
+4   Abstract and presentation
+The abstract distinguishes the two prespecified gradients from exploratory analyses. We flag the 1+0
+board interval crossing zero and move the conditional transfer model and its table to Supplement
+Section 13. Only a brief stability comparison remains in the main text.
+
+5   Prospective validation
+The manuscript makes no claim of independent preregistration or of a December replication. A
+separate draft protocol specifies the three suggested targets. A prospective test would require a dated
+deposit before access to the new archive.
+
+
+
+
+                                                  1
+
