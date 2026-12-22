@@ -1,0 +1,39 @@
+Response to the fifth review
+Competitive complexity in chess: how rating advantage depends on level, length and ending
+Timothy Van Ryn and Ibrahim Arnous
+Thank you for identifying the ambiguity in the fixed-share result. We retained the existing September
+sample, outcomes, weights and contrasts. The only additional calculation estimates the precision of
+the combined fixed-share gradient.
+
+1   What the 69% comparison holds fixed
+The abstract and conclusion now specify that the mix of checkmates and other board wins is held
+fixed across rating bands and between short and long games. Within each control and signed gap we
+use the equal-weight mean of fourteen shares, one for each combination of seven bands and two stages.
+Both the stage composition term and the rating composition term are excluded from the standardized
+gradient.
+
+2   Approximate uncertainty
+Section 4.6 and Supplement Section 12 report a fixed-share gradient of −0.220 percentage points with
+an approximate 95% interval of [−0.296, −0.144]. The standard error is 0.03866 points. We computed
+it from the archived counts under an independent-game model with fixed weights. Summing squared
+independent-game scores gave the same variance. The original player-adjusted standard errors were
+about 4% higher for the primary gradients. We cannot assume the same adjustment here. The interval
+does not incorporate repeated players or uncertainty in the weights and does not apply to the 69%
+ratio.
+
+3   Discussion
+The Discussion now states that the original board estimate includes changes in the mix of checkmates
+and other board wins. Those changes account for approximately 31% of the decline in the five eligible
+controls under the stated weighting convention.
+
+4   Title and scope
+We adopted the proposed title and defined competitive complexity in the introduction as the joint
+dependence of the predictive value of rating advantage on competitive level, game length and type of
+ending. The term describes a pattern in the observed outcomes and makes no claim about a specific
+behavioral mechanism.
+
+
+
+
+                                                 1
+
