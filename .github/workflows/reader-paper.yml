@@ -1,4 +1,4 @@
-name: Verify reader-round PDF layout
+name: Verify manuscript layout with archive totals
 on:
   push:
     branches: [chess-reader-revision]
