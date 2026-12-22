@@ -7,45 +7,31 @@
 \setlength{\parskip}{5pt}
 \newcommand{\point}[2]{\par\medskip{\large\bfseries\color{ink}#1\quad #2}\par\nobreak}
 \begin{document}
-{\LARGE\bfseries Response to the reviewer}\par
+{\LARGE\bfseries Response to the second review}\par
 {\large Rating advantage, game length and the way chess games end}\par
 Timothy Van Ryn and Ibrahim Arnous\par
 \hrule
 \medskip
-Thank you for identifying the sensitivity of the time-forfeit result and for suggesting checks of clock reserves and rating history. We retained the original evaluation and label all subsequent checks exploratory. The estimates below use percentage points per 100 points each of rating advantage and mean rating, except where noted.
-\point{1}{Dependence on the lowest band and one-minute games}
-We changed the title, abstract and conclusion. Section 4 distinguishes the negative board estimate from the ordering $H=G_C-G_B$. Removing both 1+0 and the lowest band gives $G_B=-0.347$, $G_C=-0.045$ and $H=0.302$ with a marginal 95\% interval of $[0.073,0.531]$ for $H$. Removing only the lowest band gives a clock estimate of 0.094 with an interval spanning zero. The primary decision still uses the original two gradients.
-\point{2}{Time pressure and abandonment}
-The Lichess exporter combines clock expiration and claimed timeouts. In September 2025 the loser last showed more than half the starting time in 53.80\% of early forfeits and 0.71\% of late ones. We report these balances without assigning a reason for leaving. Section 4 and Supplement Sections 8--9 show the full sensitivity grid. Pooling neighboring gap bins allowed all six controls to enter the following comparisons.
-\begin{center}\small
-\begin{tabular}{lrrrc}\toprule
-Last balance & Bins & Reference $H$ & Filtered $H$ & 95\% interval for change\\\midrule
-At most 50\% & 4 & 0.569 & 0.495 & $[-0.299,0.152]$\\
-At most 25\% & 2 & 0.471 & 0.344 & $[-0.414,0.159]$\\
-At most 10\% & 2 & 0.471 & 0.268 & $[-0.549,0.144]$\\\bottomrule
-\end{tabular}
-\end{center}
-The strictest filtered estimate itself has interval $[-0.116,0.652]$. The original eight bins retain only 1+0 and 3+2 at this cutoff. We cannot rule out an important contribution from disengagement.
-\point{3}{Starting rating and calibration}
-We discuss 1500 explicitly. Filtering on the magnitude of \texttt{RatingDiff} could select games by outcome because an upset typically changes ratings more than an expected win. We instead counted earlier games in the same rating pool. The local dip in score response fell from 0.643 points to 0.350 after requiring ten previous games per player. With four gap bins, the date-matched separation changed by $-0.035$ points, interval $[-0.205,0.134]$. Earlier activity is an imperfect proxy for rating reliability.
-\point{4}{Scope of replication}
-Section 6 explains why repeated signs across archives can reflect persistent platform rules, overlapping players and selection. We make no claim of a unique behavioral mechanism.
+We retained the original research question. The two gradient tests were fixed before the historical comparison. All analyses requested in this round are exploratory. Estimates below are in percentage points per 100 points each of rating advantage and mean rating.
+\point{1}{The omitted comparison}
+The abstract and Table~3 now report the original eight-bin comparison first. Only 1+0 and 3+2 met the cell minimum at the 10\% cutoff. Their separation fell from 0.935 to 0.581, a reduction of 38\% (paired change $-0.354$, 95\% interval $[-0.547,-0.161]$). The positive estimate after filtering and the reduction are both relevant. The all-control four-bin interval for change at 50\% includes a loss of half the reference.
+\point{2}{Time remaining at the last move}
+Outside 1+0, 438,825 of 569,723 early forfeits (77.02\%) followed a last recorded balance above half the starting time. The corresponding share in 10+0 was 91.44\%. We explicitly describe the substantial time remaining then. We cannot determine whether time pressure developed later or whether the player disconnected, disengaged or continued thinking.
+\point{3}{Separate forfeit categories}
+Section 4.6 and Supplement Section 12 separate forfeits at half the starting time. No control alone supported every high-balance cell on the original grid. Pooling games gave a direct high-balance estimate of $-0.292$ ($-0.823$ to $0.239$). On the original equal-control grid the centered contributions were $-0.075$ above half and $+0.340$ at or below half. These sum to the original clock gradient. They measure each group's contribution with a fixed denominator. Filtering changes the denominator.
+\point{4}{Board wins}
+We now lead with the negative board gradient. Applying the mixing identity within board games gave $-0.047$ points from changing checkmate shares and $-0.274$ from changes within types. The latter accounts for 85\% of the decline on the five supported controls. In 1+0 the smallest nonmate cell contained three games.
+\point{5}{Accrued increment}
+We repeated both splits using base plus increment times the loser's completed moves. In 10+5 the share of late forfeits above half fell from 13.91\% to 8.07\%. The contribution above half across all controls changed little, from $-0.075$ to $-0.072$.
 \newpage
-{\large\bfseries\color{ink}Model checks and study design}\par
-\point{5}{Fixed-margin standardization}
-We moved the derivation to Supplement Section 7. It checks the contribution of the margins. Averaging an association that enters the target directly cannot supply an independent explanation.
-\point{6}{Late contribution and pooling}
-We removed the misallocation claim from the abstract. Separate band slopes for each control reduced the estimated late residual from 0.113 to 0.013 points. We reproduced all 1,344 training cells across four months. In place of a player bootstrap we estimated how each game influenced the fitted prediction, summed these contributions for each player across months and corrected for pairs who met repeatedly. This accounts for both players in each game. We bounded the residual uncertainty because we could not link players across training and test samples. The conservative intervals for the two late residuals are $[-0.058,0.285]$ and $[-0.181,0.208]$. The apparent gain in absolute error remains descriptive. Section 5 and Supplement Section 10 separate changes in predictions from agreement with the observed outcomes.
-\point{7}{Position forecasts and reconstruction precision}
-We lead with the distinction between predicting individual outcomes and reconstructing the aggregate contrast. We rebuilt both samples with shared participant keys, differentiated through model fitting and state averaging, and refit both specifications in 200 sampling replicates at each landmark. For the observed contrast minus the reconstruction, the conservative intervals are $[0.257,1.028]$ for the original model and $[-1.358,1.510]$ for the flexible model. The latter is too wide to establish accurate recovery. We cannot infer absence of mediation from this experiment.
-\point{8}{Holdout provenance}
-Section 3 and Supplement Section 1 give the development sequence, missing months, seasonal overlap and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/phase-y-review-checks/research_support/phase_y/EVIDENCE.md}{dated audit trail}. The documented lock preceded archive acquisition in the validation run. The year was chosen by the authors. The digest selected only the month. We found no contemporaneous rule comparing candidate years and make no claim of independent preregistration.
-\point{9}{Shared rating pools}
-The six controls span three rating pools. Equal weighting by pool changes $H$ from 0.596 to 0.726 points. The sign counts are descriptive, with dependence across controls.
-\point{10}{Board-ending odds}
-The full transfer model, the more accurate lookup comparator and the 10+5 tolerance failure appear in Supplement Section 3. The original frozen decision is preserved.
-\point{11}{First-passage benchmark}
-We shortened the benchmark to one paragraph. The competing-ending identities explain why conditioning on the ending matters for the measured association.
-\point{12}{Reporting and references}
-The abstract defines the units. Section 4 gives the near-zero 5+0 estimate. Section 5 explains the additive-logit check. The data statement includes the repository URL. We checked all 14 sources against the specific claims they support and distinguish the related quitting reports. The source package contains the reference audit.
+\point{6}{Rating reliability}
+Requiring ten earlier games in the same pool reduced the local dip near 1500 from 0.643 to 0.350 points. The date-matched change in $H$ was small ($-0.035$, interval $[-0.205,0.134]$). We retained the September screen. We did not add August or condition on rating changes from the focal game, which depend partly on its result. The screen misses inactive veterans and does not establish equivalence or identify provisional status.
+\point{7}{Position frequencies}
+Section 5 now leads its forecast analysis with the state-frequency estimate of $-0.002$ ($[-0.116,0.112]$). Both limits are within one fifth of the observed 0.617. This is a comparison with a point estimate under one fitted response, not a causal upper bound. We moved the detailed flexible fits to the supplement.
+\point{8}{Profile transfer}
+We describe the control-specific fit as a test of temporal stability. It estimates a gap slope for every combination of band, stage, control and ending. Successful transfer does not explain why those slopes arose.
+\point{9}{Rating pools}
+Giving the three pools equal weight doubles the influence of 1+0 from one sixth to one third. We interpret the larger separation as sensitivity to weighting.
+\point{Additional comments}{Design and presentation}
+The abstract labels prespecified and exploratory findings. Section 3 notes that commit timestamps are author-supplied and that the digest made September knowable before the choice of year was recorded. The workflow documents the order of checkout and acquisition in that run. There was no independent preregistration. We removed the broad emergence question and brought the reference values for each set of controls, dates and bins together in Table~3.
 \end{document}
