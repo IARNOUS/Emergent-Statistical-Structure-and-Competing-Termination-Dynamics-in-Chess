@@ -1,4 +1,4 @@
-name: Verify final fifth review
+name: Verify fifth-round PDF layout
 on:
   push:
     branches: [chess-fifth-review]
