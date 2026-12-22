@@ -1,0 +1,792 @@
+ Competitive complexity in chess: how rating advantage depends on
+                     level, length and ending
+                             Timothy Van Ryn                  Ibrahim Arnous
+
+
+                                     Both authors contributed equally.
+
+                                                  Abstract
+         Does a rating advantage tell us more about the winner of a long chess game than a short one?
+     We processed 461.8 million Lichess games across five monthly archives, of which 82.9 million met
+     our comparison criteria. We compared games ending on moves 11–20 and 41–50, separating board
+     wins from time forfeits. Among board wins in four development months, the rating gap predicted
+     the winner more strongly in long games at lower ratings and in short games at higher ratings.
+         In a prespecified test on 15.6 million decisive games from September 2025, we measured how
+     much White’s win probability changed per 100 points of rating advantage. For each 100-point
+     increase in the players’ mean rating, the long-minus-short difference in that response fell by 0.331
+     percentage points for board wins and rose by 0.265 for time forfeits. All six board estimates were
+     negative, although the interval for one-minute games included zero.
+         In exploratory analyses, the time-forfeit gradient fell to near zero (−0.045 points) after remov-
+     ing one-minute games and the lowest rating band. Outside one-minute games, 77% of early forfeits
+     followed a last recorded balance above half the starting time. In the five controls with adequate
+     counts, an estimated 69% of the board decline remained when we held the mix of checkmates and
+     other board wins fixed across rating bands and between short and long games.
+
+Keywords      online chess, competitive complexity, rating systems, competing risks, game duration
+
+
+1    Introduction
+White is rated 940 and Black 860. At another board, White is rated 2140 and Black 2060. Both
+games have the same 80-point gap. Suppose we learn that each game ended on the board. Would
+knowing that it ended on move 45 instead of move 15 make the rating gap a better guide to the
+winner? Would we give the same answer at both boards?
+    There are reasons to expect either answer. More moves give a stronger player more chances to
+exploit an advantage. But games in which the stronger player wins quickly cannot appear among
+long games. By move 45 we may be looking at unusually close contests. The first argument concerns
+opportunities during play. The second concerns which games we observe. A comparison of completed
+games can reveal the resulting pattern, even when it cannot distinguish the two explanations.
+    We call the players’ mean pregame rating their competitive level and White’s rating minus Black’s
+the signed gap. In our examples the levels are 900 and 2100.
+    We use competitive complexity to mean that the predictive value of a rating advantage depends
+jointly on competitive level, game length and type of ending. We do not use it as a measure of the
+complexity of positions or decisions.
+    Time enters this question in two ways. A time control sets the budget before play. The number of
+moves emerges as the players make decisions. Previous studies relate time controls to the predictive
+value of rating differences [8], and examine how people allocate thinking time [10] and trade speed
+
+                                                      1
+against decision quality [5]. Studies of risk taking [9], opening specialization [3], move complexity [4]
+and responses to errors [11] give reasons to distinguish players of different strengths.
+    How a game ends also matters. Related work examines quitting decisions [6, 13], tabulates endings
+by rating and time control [14], or uses ratings and duration to classify completed games [12]. We ask
+a different question within each time control. Does the link between rating gap and winner change
+with game length in the same way for wins on the board and wins on the clock?
+    We began by studying how long games last and how they end. The distinction between how often
+an ending occurs and who wins when it occurs led to two tests. The first asks whether a simple
+model transfers across time controls when predicting the share of board wins without checkmate
+(Supplement Section 3). The second, our focus here, asks how strongly the rating gap predicts the
+winner. We specified both tests before the documented historical comparison. The difference between
+the two winner gradients, the breakdowns by type of ending and the forecasts of ongoing games are
+exploratory.
+
+
+2     What does a rating advantage tell us?
+We call a game decisive if either White or Black wins. Among these games we distinguish two
+recorded endings, also called channels. A board win is a normal decisive result, including checkmate
+and other endings such as resignation. A clock win is a recorded time forfeit. We call games ending
+on moves 11–20 short or early, and those ending on moves 41–50 long or late. These terms refer only
+to those two windows. A long game by move count may take very little clock time.
+
+2.1   A comparison at two rating levels
+For a given group of games, the rating response is the fitted change in the percentage of games White
+wins per 100-point increase in the signed gap. Think of moving from White being 50 points behind
+to White being 50 points ahead. We estimate a straight-line trend across eight gap ranges, so the
+response is a slope, not the win percentage of a single pair of players.
+    The following example uses the four development months, with equal weight for each month and
+time control (Supplementary Table S1). The entries are percentage points per 100 points of signed
+gap.
+                   Ending         Mean rating band       Short   Long    Long minus short
+                   Board                       900        9.28   11.81             +2.53
+                   Board                      2100       12.79   11.60             −1.19
+                   Time forfeit                900        9.50    7.37             −2.13
+                   Time forfeit               2100        7.38    9.27             +1.89
+For board wins near 900, the rating response was 2.53 points larger in long games. Near 2100 it was
+1.19 points smaller. In both bands, White’s win fraction increased with the signed rating gap. What
+changed sign was the difference between long and short games. The clock rows suggest a different
+pattern, which we examine separately because a recorded forfeit can have several causes.
+    We call the trend in the last column across all seven rating bands the gradient. The examples
+show why a negative board gradient is interesting even when the rating gap predicts the winner in
+every group. They illustrate the calculation. Section 4 tests the gradients in a separate month.
+
+2.2   Why separate the endings?
+Imagine that White wins more often on the board than on the clock in a given group. If longer
+games in that group end more often on the board, White’s overall win rate can rise even when
+
+                                                     2
+neither channel’s win rate changes. This is a change in the mix of endings.
+    Fix the time control, rating band and signed gap. Among decisive games in window s, let πks
+be the fraction ending through channel
+                                   P    k and pks the fraction of those games won by White. The
+overall White-win fraction is ps = k πks pks . Write ∆ for long minus short and a bar for the mean
+of the two windows. Expanding the products gives
+                                        X              X
+                                   ∆p =      p̄k ∆πk +    π̄k ∆pk .                            (1)
+                                           k                k
+
+The first term changes the shares of endings while using average win rates. The second changes win
+rates while using average shares. We first separate board wins from time forfeits and later use this
+identity within each group. The average shares can themselves vary with rating, which is why we
+also hold them fixed across rating bands in Section 4.6.
+    All these comparisons concern different games. A game that ends on move 15 cannot also end
+on move 45. Supplement Section 14 gives a duration model in which the winner odds are constant
+over time and shows how selection among surviving games can change the observed odds. Chess
+advantages can exhibit correlated, non-Gaussian fluctuations [1], so this model serves only as a
+benchmark.
+
+
+3    Data and evaluation design
+We used public records of rated standard games on Lichess [2]. Of the 461.8 million games in five
+monthly archives, 82.9 million entered the two-window comparison (Table 1). November 2026 was the
+starting point. We added October and September for comparison and examined January later. These
+four months were development data because we had inspected them while choosing the questions and
+methods. We did not sample the intervening months or treat the archives as a continuous time series.
+    The archived protocol dated December 18, 2026 records the replacement of the planned December
+archive, which was incomplete at the time. The authors chose 2025, the preceding calendar year.
+The protocol gives no selection rule across years. The protocol selected September from a numerical
+fingerprint of the fixed gradient specification. September was knowable before the year choice was
+recorded. The workflow shows that the protocol was in place before the documented download.
+It cannot establish when anyone first accessed the data elsewhere. The authors recorded no prior
+inspection of this archive. We call September 2025 the historical test because it was analyzed last even
+though it occurred first. It shares a platform and calendar month with a development sample and
+can include some of the same players. Supplement Section 1 gives the selection rule and timestamps.
+
+Table 1: From archived games to the gradient sample. The last column counts decisive games meeting
+the time control, rating, ending and move-window criteria. A player can appear in many games. The
+separate board-ending model in the supplement uses a wider sample.
+                     Archive      Role              Raw games        Gradient games
+                     Jan. 2026    Development           94,604,722       16,758,442
+                     Sep. 2026    Development           89,616,462       16,216,584
+                     Oct. 2026    Development           95,395,628       17,151,865
+                     Nov. 2026    Development           95,146,393       17,124,415
+                     Sep. 2025    Historical test       87,049,890       15,620,421
+                     Total                          461,813,095          82,871,727
+
+
+
+                                                    3
+Game records. We read the Portable Game Notation (PGN) files, which record the moves, player
+ratings, result and termination label. We excluded bot accounts, tagged tournament games, invalid
+ratings or results, and endings other than normal results and time forfeits. We classified a normal
+decisive game as checkmate if the last move carried a mate marker. Other normal decisive games
+form the nonmate category. A resignation is one possible reason for such an ending. The record alone
+does not verify intent. The Lichess PGN exporter maps both clock expiration and a timeout status
+to the time-forfeit label. A timeout can result from a claimed win after disconnection. A large last
+recorded balance cannot establish why the player stopped. Draws enter the pregame denominators
+for the board-odds analysis and the all-duration score comparison in Section 5. We exclude draws
+when estimating winner gradients.
+
+Time and rating. In a time control such as 3+2 each player starts with three minutes and gains
+two seconds per completed move. We used six controls. The time-control categories give three rating
+pools. Bullet contains 1+0, blitz contains 3+0, 3+2 and 5+0, and rapid contains 10+0 and 10+5.
+Equal weighting of the six controls therefore gives blitz half the weight. Lichess uses Glicko-2 ratings.
+A given rating need not indicate identical playing strength across pools.
+    A ply is one move by one color. If the record contains P plies, the final move number is ⌈P/2⌉. A
+game with 29 or 30 plies therefore ends on move 15. We assign the result to the last recorded move
+even if the game ended later without another move.
+    The main comparison uses seven 200-point bands of mean rating. We label them by their mid-
+points, so 900 denotes [800, 1000) and 2100 denotes [2000, 2200). Both tests restrict the signed gap
+to [−100, 100) to compare relatively evenly matched players. We divide this range into eight 25-point
+bins. Measured in hundreds of rating points, their midpoints are g ∈ {−7, −5, −3, −1, 1, 3, 5, 7}/8.
+A 100-point change is a unit for the slope within this range.
+
+Design choices. The ten-move windows have the same width and are separated by 30 move num-
+bers from start to start. They allow us to compare different parts of play without assigning a strategic
+phase to a particular move. We checked nearby choices by shifting both windows five moves in each
+direction. The windows, bins and practical thresholds reflect decisions made during development.
+They are not natural boundaries derived from a model of chess. We used the same definitions in the
+historical test.
+
+
+4     How rating advantage varies with game length
+4.1   From a rating gap to a gradient
+Each cell groups games by time control c, mean-rating band with lower endpoint R, signed gap bin
+g, window s (early E or late L) and ending k (board B or clock C). Let qcRgsk be the fraction of
+these games won by White. This is the within-channel fraction pks from Section 2 with the other
+indices restored. We required at least 25 games per cell to limit the influence of small groups. This
+minimum does not guarantee precision.
+
+First slope: rating response. We fit a line with an intercept to the eight White-win fractions,
+weighting each gap bin equally. Because the midpoints sum to zero, the slope A and the long-minus-
+short difference D are
+                                  P
+                                    g gqcRgsk
+                         AcRsk = P 2 ,           DcRk = AcRLk − AcREk .                        (2)
+                                       gg
+
+
+
+                                                   4
+After averaging over development months and controls, the first board row in Section 2 gives D =
+0.1181 − 0.0928 = 0.0253, or +2.53 percentage points. A positive D means the rating gap is more
+predictive in long games within that group.
+
+Second slope: rating gradient. We fit a second line to the seven values of D, one per mean-
+rating band. Write rR = (R + 100)/100 for the midpoint in hundreds of points and r̄ for its average
+across bands. The slope for control c and its average over controls are
+                                  P
+                                    R (rR − r̄)DcRk            1X
+                           Gck = P                2
+                                                    ,    Gk =        Gck .                      (3)
+                                       R (rR − r̄)             6 c
+
+The calculation uses 6 × 7 × 8 × 2 × 2 = 1,344 cell means. Equal weights give each bin the same
+weight in its gap regression, each band the same weight in its rating regression and each control
+an equal vote even when one group contains many more games. The result describes this balanced
+comparison. A game-weighted average would answer a different question about the mix of games
+people actually played.
+    The equations use probabilities. In the text we multiply slopes by 100 to report percentage
+points. For example, GB = −0.003 means that the long-minus-short response to a 100-point increase
+in signed gap falls by 0.3 percentage points for every 100-point rise in mean rating.
+
+4.2   How repeated players affect uncertainty
+A player who appears in many games can influence many cells. We allow games sharing a player to
+be statistically dependent. Let Ye equal one if White won game e and zero if Black won. For cell j,
+let nj be its count, q̂j its White-win fraction and aj its coefficient in the pooled gradient, including
+the gap and rating weights, the window sign and the factor 1/6. Game e contributes aj (Ye − q̂j )/nj
+to the corresponding board or clock entry of a two-component vector ψ e and zero to the other entry.
+    Let Si sum these vectors over games involving player i and Sij over games between players i and
+j, regardless of color. The player-pair (dyadic) covariance estimate [7] is
+                                            X           X
+                                      Vb =      Si ST
+                                                    i −    Sij ST
+                                                                ij .                                 (4)
+                                            i          i<j
+
+The first sum counts shared players. Two games between the same opponents enter twice, so the
+second sum removes one copy. We combine games across time controls before computing these sums.
+This retains dependence when players switch controls. We assume games without a common player
+have uncorrelated contributions. A platform-wide disruption could violate that assumption.
+    We checked that the pooled covariance was finite and positive definite. For the two prespecified
+gradients we used two-sided 97.5% normal intervals (z = 2.2414). The Bonferroni adjustment gives
+at least 95% nominal coverage for the pair under the approximation. Intervals for single controls are
+marginal, meaning that their coverage applies separately.
+    Before the historical test we required a board gradient of at most −0.10 percentage points and
+a clock gradient of at least +0.10 points, the expected sign in at least five of six controls for each
+ending, and both pooled intervals to exclude zero in the expected directions. These conditions require
+magnitude, consistency across controls and statistical precision.
+
+4.3   What happened in the historical test?
+The historical sample contained 15,620,421 decisive games played by 1,173,128 players in 15,013,952
+distinct pairs. Every cell met the minimum count. Two passes through the archive agreed on the
+
+                                                   5
+                                  A   Board endings                    B   Clock endings
+
+                                  Slope -0.331 pp per 100              Slope +0.265 pp per 100
+
+
+
+
+Late − early response (pp)
+                              3
+
+                              2
+
+                              1
+
+                              0
+
+                             −1
+
+                             −2
+
+                             −3
+                                  900      1300       1700      2100   900      1300       1700      2100
+                                         Mean rating midpoint                 Mean rating midpoint
+
+Figure 1: How to read the gradients in the September 2025 test. Each point is the difference in
+rating-gap response between late and early wins, averaged equally over controls. Above zero, a 100-
+point advantage carries a larger change in win probability in longer games. Below zero the reverse
+holds. Dashed fits use all seven bands equally. One percentage point (pp) is 0.01 in probability units.
+
+
+number of wins for each color in each cell. Both used the same parser, so this checks the counts but
+cannot rule out a shared classification error.
+    The board gradient was −0.331 percentage points (97.5% interval −0.425 to −0.236). The clock
+gradient was +0.265 (0.089 to 0.442). All six board estimates were negative, although the 1+0
+interval included zero. Five clock estimates were positive, including a near-zero value in 5+0. Both
+gradients met the prespecified criteria. The player-adjusted standard errors were approximately 4%
+larger than those calculated assuming independent games.
+
+How large is the difference? The fitted board response difference D declined by 3.97 percentage
+points between mean ratings of 900 and 2100, a span of twelve 100-point steps. The fitted clock
+difference rose by 3.18 points. These changes describe the slopes of the lines in Fig. 1, not a change
+in one player’s probability of winning.
+     We call H = GC − GB the separation. In the test month it was 0.265 − (−0.331) = 0.596
+percentage points. Subtracting the upper board limit from the lower clock limit, and vice versa,
+gives a conservative 95% interval of 0.325 to 0.867 points using unrounded values. This comparison
+was exploratory. It was not a third prespecified test. The supplement also reports a narrower interval
+that uses the covariance of the two estimates.
+     The two estimates differ in stability. Only two of six clock intervals exclude zero, compared with
+five board intervals (Fig. 2). For time forfeits the gradient was +0.979 points in 1+0, +0.011 in
+5+0 and −0.270 in 10+5. One-minute games contributed 61.5% of the sum of the six signed clock
+estimates. Figure 1 also shows the influence of the lowest rating band. These observations motivated
+the exploratory comparisons in Table 2.
+     Removing both 1+0 and the 900 band left a board gradient of −0.347 points. The clock estimate
+fell close to zero at −0.045 points (marginal 95% interval −0.262 to 0.172). The separation remained
+positive at 0.302 points (0.073 to 0.531). The board gradient was more negative than the clock
+gradient, so their ordering survived even when the clock estimate changed sign.
+
+
+                                                                   6
+                                              Board           Clock
+          A    Monthly estimates                             B    Holdout by control
+
+ Jan 26                                                1+0
+
+
+                                                       3+0
+Sep 26
+
+                                                       3+2
+ Oct 26
+                                                       5+0
+
+Nov 26
+                                                      10+0
+
+Sep 25                                                10+5
+
+              −10   −5       0   5      10                       −10     −5      0     5    10
+                    Gradient × 1,000                                     Gradient × 1,000
+
+Figure 2: Gradients and 97.5% player-adjusted intervals. One unit on the plotted scale is 0.1 per-
+centage points. A compares monthly estimates, with the historical test shaded and dotted lines at
+the prespecified effect thresholds. B separates the test estimates by control. Both panels use the
+same scale. Individual intervals are marginal. The board interval for 1+0 includes zero. Only the
+two pooled test estimates form the simultaneous family.
+
+
+
+
+Table 2: Sensitivity to the lowest mean-rating band and one-minute games in September 2025.
+Entries are percentage points per 100 points of mean rating and 100 points of rating advantage.
+Each row refits the slopes on the retained bands and averages the retained controls equally. The
+original decision used the two gradients in the first row. The supplement gives marginal intervals.
+                    Sample                   Board    Time forfeit     Difference H
+                    Full sample              −0.331       +0.265              +0.596
+                    Without the 900 band     −0.324       +0.094              +0.418
+                    Without 1+0              −0.321       +0.122              +0.443
+                    Without both             −0.347       −0.045              +0.302
+
+
+
+
+                                                 7
+    As a separate weighting check, giving bullet, blitz and rapid equal weight increased H from 0.596
+to 0.726 points (marginal 95% interval 0.530 to 0.923). This doubles the weight of 1+0 from one
+sixth to one third and reduces the weight of blitz from one half to one third.
+    We also varied the move windows and the treatment of a final White move. The alternative counts
+only completed pairs of plies. Across the three window pairs, two counting rules and six controls,
+all 36 board estimates were negative, including the primary 1+0 estimate whose interval spans zero.
+Of the 36 clock estimates, 28 were positive. The supplement gives all five ending groupings and the
+number of supported controls, including cases where the minimum was not met.
+
+4.4   Where the separation appears
+In all 30 combinations of five months and six time controls, the clock gradient exceeded the board
+gradient (Fig. 3). The two gradients had their prespecified individual signs in 58 of 60 cases. The
+distinction is visible in September 2025 for 10+5, where both gradients were negative. These counts
+describe consistency across the observed samples. They are not independent replications because
+players recur and the controls share three rating pools on one platform.
+    Leaving out one control at a time gave separations of 0.443 to 0.696 points. Shifting the windows
+and changing the move-count convention gave 0.449 to 0.618 points (Supplementary Fig. S2).
+
+          A    Separation by time control                         B      Contributions to H
+
+ Jan 26       11.2   5.4     4.4      4.6      6.3       5.9          87% early
+
+
+Sep 26        14.7   4.0     3.3      3.3      8.1       7.8          81% early
+
+
+ Oct 26       11.9   4.8     2.9      6.6      1.3       4.3          88% early
+
+
+Nov 26        11.1   5.5     5.3      4.1      4.5       6.6          72% early
+
+
+Sep 25        13.6   8.1     5.1      4.1      3.8       1.0          82% early
+
+              1+0    3+0    3+2      5+0      10+0       10+5     0          2            4          6
+
+                                                                                  Early       Late
+
+
+Figure 3: Clock minus board gradient in thousandths of a probability unit. Divide by ten to obtain
+percentage points. A shows each estimate. B separates the contributions from early and late endings
+to the equal-control mean. Each pair sums to that month’s separation. The last row is the historical
+test archive. All decompositions are exploratory.
+
+    To locate the separation, we applied the same rating slopes to early and late games separately. Let
+L take the gap slope, the mean-rating slope and the equal-control average, and set Js = L(qCs − qBs ),
+suppressing the other indices. Then H = JL − JE . In September 2025, the early contribution −JE
+was 0.488 percentage points (marginal 95% interval 0.370 to 0.606) and the late contribution JL was
+0.108 (−0.023 to 0.239). Thus 0.488/0.596, or 82%, of the separation came from the comparison
+among early endings. This is a share of a signed difference, not a share of games. The early term
+was larger in every archive.
+
+
+
+                                                     8
+   This concentration in short games raises a practical question. How much time did players still
+have when they made their last move?
+
+4.5    How much time was left before a forfeit?
+We replayed the September 2025 archive to retrieve clock readings. The game count, separation
+and player-adjusted standard error matched the historical test. We used the losing player’s clock
+immediately after that player’s last recorded move. The archive does not tell us how the player spent
+the time that followed.
+
+            A   Over half the base time left                                          B     Rating response by prior play
+                Early    Late                                                               All    5+      10+
+      1+0                                                                        11
+
+
+
+
+                                                           Score response (pp)
+      3+0                                                                        10
+
+      3+2
+                                                                                 9
+      5+0
+                                                                                 8
+  10+0
+                                                                                 7
+  10+5
+            0      20     40       60       80   100                                  900          1300        1700      2100
+                   Share of time forfeits (%)                                                     Mean rating midpoint
+
+
+
+Figure 4: September 2025 platform checks. Panel A uses the full month and shows the fraction of
+time forfeits where the losing player had more than half the starting time at the last recorded move by
+that player. Early and late denote moves 11–20 and 41–50. B shows the change in White’s expected
+score in percentage points per 100 points of rating advantage, with draws worth half a point. Only
+panel B restricts the sample to September 16–30. The 5+ and 10+ curves require each player to
+have at least that many earlier games on previous dates in the same rating pool.
+
+    The loser had more than half the starting time left in 590,929 of 1,098,372 early forfeits (53.80%)
+and 26,573 of 3,727,866 late forfeits (0.71%). The early share ranged from 28.77% in 1+0 to 91.44%
+in 10+0 (Fig. 4A). Outside 1+0 it was 77.02% (438,825 of 569,723). These percentages count games,
+whereas the gradients weight the controls equally.
+    In 10+0 alone, 108,625 of 118,798 early forfeits followed a last move with more than five minutes
+remaining. Those players were far from exhausting their clocks at that move. Extended thought,
+idling and disconnection can all leave a gap between the final move and the recorded result.
+    We therefore kept all board wins and restricted forfeits to those where the loser had at most 50%,
+25% or 10% of the starting time after the last move. Each cutoff left at least one cell with fewer
+than 25 games on the original grid. A percentage of starting time also means different things when
+players gain time per move. Supplement Section 12 repeats the clock splits using starting time plus
+accrued increments.
+
+Sensitivity to the gap resolution. Combining adjacent rating-gap bins changes the slope being
+measured. Table 3 pairs each estimate with its own unfiltered reference using the same controls,
+dates and bins. All comparisons are exploratory.
+
+
+                                                       9
+Table 3: Separation H before and after each restriction for September 2025 in percentage points.
+Each interval is a marginal 95% interval for the paired change, calculated before rounding. Balance
+cuts retain board games and forfeits at or below the stated fraction of starting time. Prior games are
+required for both players (Section 5.1).
+              Restriction    Controls   Bins Reference After Change Interval
+              10% balance    1+0, 3+2      8      0.935   0.581   −0.354   [−0.547, −0.161]
+              50% balance    All           4      0.569   0.495   −0.073   [−0.299, 0.152]
+              25% balance    All           2      0.471   0.344   −0.127   [−0.414, 0.159]
+              10% balance    All           2      0.471   0.268   −0.203   [−0.549, 0.144]
+              September 16–30 only, with earlier activity in the same rating pool
+              5 prior games All             4       0.556 0.561 +0.006 [−0.126, 0.137]
+              10 prior games All            4       0.556 0.520 −0.035 [−0.205, 0.134]
+
+
+    Only 1+0 and 3+2 retained the required support at the 10% cutoff with eight bins. Their
+separation fell by 38%, from 0.935 to 0.581 points. The latter estimate remained positive (95%
+interval 0.259 to 0.903). The other four controls cannot be assigned this reduction. With all six
+controls the four-bin 50% estimate was 0.495 (0.215 to 0.776), but the paired interval allows a loss
+of half the reference. At 10%, two bins gave 0.268 (−0.116 to 0.652). The supplement gives all
+resolutions and control sets.
+
+4.6   What changes within each ending category?
+Checkmate and other board wins. The most stable result was the negative board gradient.
+Could it arise simply because the mix of checkmates and other board wins changes with rating and
+game length? We applied Eq. (1) inside the board category, using the same gap and rating slopes
+for each term. The smallest nonmate cell in 1+0 contained three games. We therefore use the other
+five controls, keeping all eight gap bins. This is the sample in the “Without 1+0” row of Table 2.
+    The board gradient on this common sample was −0.321 percentage points. Changes in the
+checkmate share between short and long games contributed −0.047 (95% interval −0.060 to −0.033).
+The remaining −0.274 (−0.347 to −0.202) still weights each type by how often it occurs in each rating
+band. For example, the same decline in the rating response within nonmate wins would receive more
+weight in bands where those wins are more common.
+    To separate this effect, we held the mix fixed across the seven rating bands and both stages. For
+each control and signed gap, we averaged the checkmate share equally over the two stages and seven
+bands, then applied those same weights to short and long games in every band. The resulting gradient
+was −0.220 points. Using unrounded estimates, the ratio to the five-control board gradient (−0.321)
+is 68.7%. Checkmates contributed −0.135 and other board wins −0.085. The portion attributable
+to variation in the average mix across rating bands was −0.054 points. The three terms reconcile
+the original decline, −0.047 − 0.054 − 0.220 = −0.321. The fixed-share gradient was negative in all
+five controls. The nonmate contribution was slightly positive in 10+0 (+0.004). Supplement Section
+12 gives the identity and the estimates for each control. Treating the estimated shares as fixed and
+games as independent gives an approximate 95% interval of −0.296 to −0.144 points for the combined
+fixed-share gradient. This interval excludes uncertainty in the weights and dependence from repeated
+players. It does not quantify uncertainty in the 68.7% share.
+
+Forfeits with substantial time remaining. We split forfeits at half the starting time. No
+control met the 25-game minimum in every high-balance cell on the eight-bin grid. Where both
+
+
+                                                 10
+groups met the minimum we separated changes in mix between stages from the remaining response
+using Eq. (1). Those remaining terms can still include differences in mix across rating bands. Four
+gap bins supported 10+0 alone. With two bins, 3+2, 5+0, 10+0 and 10+5 qualified. Across these
+four, changing shares contributed +0.070 points (95% interval −0.187 to 0.327) and changes within
+groups contributed −0.028 (−0.352 to 0.297). Neither component is estimated precisely. This smaller
+set of controls and coarser grid cannot resolve the original six-control gradient.
+    We also asked how much each group contributed to the original clock gradient. For each group
+we subtracted half its game count from its White wins and divided by the number of all forfeits in
+that cell. This gives a signed contribution relative to an even split of wins. For example, 12 White
+wins in a group of 20 among 100 forfeits contribute (12 − 10)/100 = 0.02. These two quantities sum
+to the White-win fraction minus one half. Taking the same slopes as before preserves their sum.
+Forfeits above half the starting time contributed −0.075 points (−0.178 to 0.028) and those at or
+below half contributed +0.340 (0.226 to 0.455). Each contribution combines the group’s frequency
+and its winner response. This matters because the high-balance share fell from 53.8% of early forfeits
+to 0.7% of late forfeits. The +0.340 does not identify a positive gradient within lower-balance games.
+
+Matching the filter to the split. We returned to 1+0 and 3+2, the two controls supporting the
+10% filter on the original grid. We divided forfeits into three groups using the same starting-time
+denominator throughout (Table 4). In 1+0 the middle group spans more than six and at most thirty
+seconds. The three centered contributions sum to the original clock gradient in each control. In 3+2
+the filtered estimate was negative, while in 1+0 it remained positive.
+
+Table 4: Clock gradient in percentage points on the original eight-bin grid. The first three numeric
+columns are contributions with all forfeits in the denominator. The final column recomputes the
+gradient among retained games only. The mean weights both controls equally. Entries are rounded
+independently.
+                             Balance as a fraction of starting time       All    Retained
+                   Control   ≤ 10%    > 10% to 50%          > 50%     forfeits     ≤ 10%
+                   1+0        1.103            0.043       −0.166      0.979       0.690
+                   3+2        0.176            0.047        0.059      0.282      −0.136
+                   Mean       0.640            0.045       −0.054      0.631       0.277
+
+    Why can removing games with large balances reduce the clock gradient if their centered contribu-
+tion is negative? Table 4 compares each group with an even split of wins. Filtering instead compares
+excluded games with the games that remain. The retained White-win rate can differ from one half
+and varies from cell to cell.
+    Using that retained rate as the reference, forfeits above half the starting time accounted for 0.295
+points of the 0.354-point reduction in 1+0 and 3+2. This is 83% of the reduction, or 47% of the
+original 0.631-point clock gradient in those controls. The middle group accounted for 0.059 points
+(17% of the reduction). Only the total reduction has a player-adjusted interval. The archived counts
+lack the player links needed for the separate terms. Because the board estimate stayed fixed, the
+change in the clock gradient equals the change in H. Supplement Section 12 derives the identity.
+
+
+5    What can ratings and positions explain?
+Two possible explanations are that ratings carry different amounts of information at different levels,
+or that players with different rating gaps reach different kinds of positions. We examined both
+
+                                                    11
+possibilities in exploratory analyses. The first uses scores across all game lengths. The second uses
+snapshots of games still in progress and asks whether forecasts reproduce the separation between
+board and clock gradients.
+
+5.1                             A baseline before conditioning on the ending
+We first set aside the way games ended. Across the four development months, 234,202,464 games met
+the rating and control criteria when we included all durations and counted draws. We gave White
+one point for a win, half a point for a draw and zero for a loss, then estimated the slope of this score
+against the signed gap. This baseline differs from the decisive-game response because the outcome
+and the population both change.
+     Averaging the 24 month–control profiles equally, the score response per 100 points of signed gap
+fell from 9.55 percentage points near 900 to 6.98 near 1500, then rose to 10.65 near 2100 (Fig. 5 and
+Supplementary Table S1).
+
+                                                   Pregame score          Early wins            Late wins
+
+
+                                A      Board endings                        B     Clock endings
+
+
+
+
+Rating-gap response (pp)
+                           12
+
+
+                           10
+
+
+                            8
+
+
+                            6
+
+
+                            4
+
+                                 900        1300       1700        2100     900          1300         1700    2100
+                                          Mean rating midpoint                         Mean rating midpoint
+
+Figure 5: The U-shaped response is visible even before grouping games by ending. The dashed line
+repeats the same pregame score response, counting draws as half a point. Colored lines show the
+White-win response among decisive endings on moves 11–20 and 41–50. Units are percentage points
+per 100 points of signed advantage. Each development month and control receives equal weight.
+
+    The dashed curve in Fig. 5 gives context for the two boards in the introduction. Near 2100, the
+pregame response was larger than near 900. Yet among board wins in long games, the responses
+were close (11.60 and 11.81 points, respectively). The larger difference was among short board games
+(12.79 and 9.28). This comparison helps explain why we focus on the change with game length
+instead of comparing pregame scores alone.
+    One possible explanation is rating calibration. The observed minimum is near the Lichess starting
+rating of 1500. If a given gap is less informative for newly rated players, their concentration near
+the starting rating could flatten the response there. A mean rating of 1500 does not identify a new
+account. Matchmaking, inactivity and player composition could also contribute.
+
+
+                                                                     12
+    We checked this possibility in the second half of September 2025 using earlier activity as a proxy
+for experience in the pool (Fig. 4B). We measured the depth of the dip by subtracting the response at
+1500 from the average at 1300 and 1700. The difference was 0.643 percentage points. Requiring both
+players to have at least five earlier games reduced that difference to 0.306 points. With ten earlier
+games it was 0.350 points. The local dip persisted in both subsets. These restrictions select active
+players and do not directly measure rating uncertainty. Requiring ten earlier games roughly halved
+the local dip while moving the four-bin estimate of H by only −0.035 points (Table 3). The paired
+interval for that change, −0.205 to 0.134 points, still allows a meaningful difference. Long-standing
+players inactive earlier that month can fail this screen. A restriction on current-game rating changes
+would instead select partly on the outcome itself.
+
+5.2   How much can measured state frequencies reproduce?
+Suppose a model can predict the next ten moves’ outcomes well from the position and both clocks.
+Can it also explain why the rating response differs between early and late endings? These are separate
+tests. A position may be highly informative about who wins without occurring more often in one
+rating-gap group than another.
+    We took snapshots, called landmarks, after Black’s 10th and 40th moves. In 100,208 early and
+144,483 late positions we used ratings, clock balances, engine evaluations, legal forcing moves and
+recent evaluation changes. We trained on three development months and evaluated the fourth,
+rotating the test month. The model assigned probabilities to six outcomes over the next ten moves:
+a board win or a clock win for either color, a draw, or continued play.
+    We then asked what the model would predict if the rating gap mattered only through the kinds of
+positions and clock balances that players reached. For each measured state we averaged the model’s
+predictions for the two gap bins nearest zero and applied that same prediction to every gap bin. We
+kept the observed distribution of states in each bin. We averaged the predicted probabilities first,
+then computed the White-win fraction within each ending and applied the original slopes.
+    This calculation gave a mean separation of −0.002 percentage points (marginal 95% interval
+−0.116 to 0.112). The observed mean for these four development months was 0.617 points, distinct
+from the historical estimate of 0.596. The monthly model estimates ranged from −0.088 to +0.070,
+so some cancellation occurred. Both interval endpoints lie within one fifth of the observed magnitude.
+This comparison uses a particular fitted response and a limited set of measurements. It cannot bound
+the effect of all features of a position.
+    Position features nevertheless improved forecasts of individual games. We measured error by log
+loss, the average negative logarithm of the probability assigned to the outcome that occurred. Lower
+values mean better forecasts. After move 40, adding position features to ratings and clocks reduced
+mean log loss from 1.2763 to 1.1188. Supplement Sections 5, 7 and 10–11 give the sampling design,
+specifications and uncertainty checks.
+    When we supplied the eventual stage and ending and transferred the fitted rating profiles from
+the four development months, the predicted separation was 0.587 points against 0.596 observed in
+September 2025. This is a check of stability across months. A player in an ongoing game would not
+know those two inputs (Supplement Section 13).
+
+
+6     Discussion
+The opening question has different answers at different levels of play. In the development data, the
+rating gap was a stronger guide to the winner of a long board game than a short one near 900. Near
+2100 the ordering went the other way. In the separate September 2025 test, the long-minus-short
+
+
+                                                 13
+response declined with mean rating in all six controls, although the interval for 1+0 included zero.
+This is the sense in which competition here is complex: no single rating coefficient describes the value
+of an advantage across levels, lengths and endings.
+    The clock gradient exceeded the board gradient in every month and control, even when both
+were negative. The distinction matters for anyone modeling these games. A model could capture the
+ordering without predicting a positive clock gradient everywhere.
+    The distinction between an ending label and a reason for losing is particularly important for the
+clock results. Most of the separation arose among short games. Outside one-minute games, the losing
+player often had substantial time left at the last move. Removing such games changed the separation
+in the two controls with enough observations for the strictest comparison. The data do not establish
+what those players did after their last move or whether the same reduction applies across all six
+controls.
+    The recurrence across archives establishes a degree of stability within Lichess. Starting ratings,
+time-forfeit rules and matchmaking policies can also generate stable patterns. Even if the same
+individuals had played under different controls, conditioning on game length and ending would select
+different groups of positions. Equation (1) explains why an aggregate change in winner probabilities
+can reflect changing shares of endings. The board estimate still includes changes in the mix of
+checkmates and other board wins. In the five controls with adequate counts, shifts in that mix
+between stages and across rating bands together accounted for about 31% of the board decline.
+    The two explanations raised at the outset remain compatible with these observations. Stronger
+players may convert some advantages quickly, leaving a selected group of difficult games to continue.
+Alternatively, the value of extra opportunities to make or punish errors may itself vary with com-
+petitive level. The position experiment tests only whether measured states, combined with a fixed
+response to the gap, reproduce the separation. It cannot distinguish those mechanisms.
+    The analysis covers one platform and relatively evenly matched opponents. Shared players enter
+our primary uncertainty estimates, but common calendar shocks can still affect many games. The
+position samples cover only part of each month. Shallow engine evaluations can change with search
+depth, and the recorded features omit much of the history of play.
+
+
+7    Conclusion
+Among board wins, the rating gap was a stronger guide to the winner in long games near the lower
+end of the rating range and in short games near the upper end. In the five controls with adequate
+counts, an estimated 69% of the board decline remained when we held the mix of checkmates and
+other board wins fixed across rating bands and between short and long games. The clock gradient
+exceeded the board gradient in every month and time control, but its positive sign was sensitive to
+the lowest rating band and one-minute games. For a reader interpreting a completed game, the same
+rating gap can carry different information depending on who played, how long the game lasted and
+how it ended.
+
+
+Research ethics and data handling
+We analyzed public game records without recruiting or contacting players. The analysis linked
+repeated players temporarily to estimate uncertainty. The public outputs contain aggregate results
+and exclude individual identifiers.
+
+
+
+
+                                                  14
+Data and code availability
+Lichess archives are available at https://database.lichess.org/. Code, frozen criteria, aggregate
+outputs, provenance and unsuccessful diagnostics are in the project repository and the holdout result
+branch. The landmark analysis and expanded results are archived separately. The additional analyses
+use the same archives. The follow-up code and source audit document the sensitivity analyses,
+replay checks and variance calculations. Individual identifiers used for dependence calculations were
+temporary runner intermediates and are not redistributed. Final aggregate results cover the paired
+sensitivity tests, landmark uncertainty and conditional model comparisons. The split analysis code
+and aggregate split tables accompany this revision. The manuscript source and reproducible build
+are public.
+Repository: https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing
+-Termination-Dynamics-in-Chess.
+
+
+References
+ [1] H. V. Ribeiro, R. S. Mendes, E. K. Lenzi, M. del Castillo-Mussot and L. A. N. Amaral. Move-
+     by-move dynamics of the advantage in chess matches reveals population-level learning of the
+     game. PLoS ONE 8, e54165 (2013). doi:10.1371/journal.pone.0054165.
+
+ [2] Lichess. Open database, rated standard games. https://database.lichess.org/.
+
+ [3] S. Chowdhary, I. Iacopini, and F. Battiston. Quantifying human performance in chess. Scientific
+     Reports 13, 2113 (2023). doi:10.1038/s41598-023-27735-9.
+
+ [4] A. Chacoma and O. V. Billoni. Emergent complexity in the decision-making process of chess
+     players. Scientific Reports 15, 23234 (2025). doi:10.1038/s41598-025-06335-9.
+
+ [5] U. Sunde, D. Zegners, and A. Strittmatter. Speed and quality of complex strategic decisions.
+     PNAS 123, e2531472123 (2026). doi:10.1073/pnas.2531472123.
+
+ [6] H. Purohit and N. Srivastava. A metacognitive appraisal of quitting in chess. Cognitive Science
+     50, e70193 (2026). doi:10.1111/cogs.70193.
+
+ [7] P. M. Aronow, C. Samii, and V. A. Assenova. Cluster-robust variance estimation for dyadic
+     data. Political Analysis 23, 564–577 (2015). doi:10.1093/pan/mpv018.
+
+ [8] F. van Harreveld, E.-J. Wagenmakers, and H. L. J. van der Maas. The effects of time pressure
+     on chess skill: An investigation into fast and slow processes underlying expert performance.
+     Psychological Research 71, 591–597 (2007). doi:10.1007/s00426-006-0076-0.
+
+ [9] C. Holdaway and E. Vul. Risk-taking in adversarial games: What can 1 billion online chess
+     games tell us? Proceedings of the Annual Meeting of the Cognitive Science Society 43 (2021).
+     eScholarship.
+
+[10] E. M. Russek, D. Acosta-Kane, B. van Opheusden, M. G. Mattar, and T. L. Griffiths. Time
+     spent thinking in online chess reflects the value of computation. Cognitive Science 49, e70119
+     (2025). doi:10.1111/cogs.70119.
+
+[11] S. Lesche and D. Hagemann. Errors in chess impair subsequent performance of novices but not
+     experts across one million games. Scientific Reports 16, 41837 (2026). doi:10.1038/s41598-026-
+     82917-5.
+
+                                                 15
+[12] K. Samara, A. Antreassian, M. Klug, and M. S. Hasan. Machine learning approaches for clas-
+     sifying chess game outcomes: A comparative analysis of player ratings and game dynamics.
+     Electronics 15, 1 (2026). doi:10.3390/electronics15010001.
+
+[13] H. Purohit and N. Srivastava. A metacognitive appraisal of quitting. Proceedings of the Annual
+     Meeting of the Cognitive Science Society 47 (2025). eScholarship.
+
+[14] DataDriftCharts. Chess statistics: how games end, who wins and how long they last. Non-peer-
+     reviewed descriptive analysis of November 2026 Lichess games. https://datadriftcharts.co
+     m/chess/stats/ (accessed Dec. 19, 2026).
+
+
+
+
+                                                16
+
