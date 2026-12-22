@@ -425,7 +425,7 @@ Mean & $-0.321$ & $-0.047$ & $-0.054$ & $-0.135$ & $-0.085$ & $-0.220$\\
 \bottomrule\end{tabular}
 \end{table}
 With the varying weights, the within-type term was 85.5\% of the observed board gradient. Holding shares fixed across both stages and all seven bands at each control and gap reduces this to 68.7\%. The stage mix, rating mix, fixed checkmate and fixed nonmate contributions are 14.5\%, 16.8\%, 42.1\% and 26.6\% of the original decline. These are ratios of signed means before rounding, not means of ratios. The player-adjusted interval for the original within-type term does not apply to the standardized term or the ratio. 
-\paragraph{Approximate precision of the combined fixed-share gradient.}
+{\small\paragraph{Approximate precision of the combined fixed-share gradient.}
 We conditioned on the subtype counts and the estimated weights $p^*_{cg}$. For a cell $j$ indexed by control, band, gap, stage and type, let $\hat q_j$ be its White-win fraction and $n_j$ its count. Let $x_r$ be the centered band midpoint in hundreds of rating points, $g$ the signed gap midpoint in the same units, and $d_s$ equal $+1$ for long games and $-1$ for short games. Set $u_j=p^*_{cg}$ for checkmate and $u_j=1-p^*_{cg}$ otherwise. With the factor 100 converting the result to percentage points, the contrast and conditional variance estimate are
 \[
  a_j=\frac{100}{5}\frac{x_r}{\sum_{r'}x_{r'}^2}
@@ -433,7 +433,7 @@ We conditioned on the subtype counts and the estimated weights $p^*_{cg}$. For a
  \widehat W=\sum_j a_j\hat q_j,\qquad
  \widehat V_{\rm ind}=\sum_j a_j^2\frac{\hat q_j(1-\hat q_j)}{n_j}.
 \]
-Across 1,120 cells, $\widehat W=-0.22022$ and the independent-game standard error is 0.03866 percentage points. The approximate normal 95\% interval is $[-0.296,-0.144]$. The archived counts cannot recover dependence across games sharing players. Player-adjusted standard errors were about 4\% larger for the primary gradients, but that difference need not carry over to this contrast. We applied no inflation factor. The calculation conditions on the weights and provides no interval for the 68.7\% ratio or its separate components.
+Across 1,120 cells, $\widehat W=-0.22022$ and the independent-game standard error is 0.03866 percentage points. The approximate normal 95\% interval is $[-0.296,-0.144]$. Counts omit player links. The 4\% increase in primary standard errors after player adjustment need not apply here, so we applied no inflation factor. This gives no interval for the ratio or its components.\par}
 
 \clearpage
 \subsection{Clock composition on matched controls}
