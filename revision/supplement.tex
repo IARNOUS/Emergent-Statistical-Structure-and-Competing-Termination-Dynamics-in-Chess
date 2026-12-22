@@ -8,7 +8,7 @@
 \graphicspath{{figures/}}
 \begin{document}\maketitle
 \section{Audit trail and frozen criteria}
-The earlier archives are all development data for these estimands. The September 2025 archive was selected and locked before acquisition, with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/8d3cb7e3e00b9a4bba58abb3a751979fc91b2140/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
+The earlier archives are all development data for these estimands. The documented GitHub run checked out the locked protocol before downloading September 2025. Commit dates are author-supplied and the digest already determined a month before the year was recorded. There was no independent timestamp for the initial choice of year. We used the archive with the original November-trained predictions and fixed contrasts. Source workflow: \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170}{50358066170}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/blob/8d3cb7e3e00b9a4bba58abb3a751979fc91b2140/research_support/phase_p/LOCK.md}{Phase P protocol} and \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/tree/phase-p-2025-09-50358066170-1-results/phase-p-publication}{checked results} are public. The source was verified by compressed byte-range plan, stable HTTP validator, individual range hashes, full stream hash and raw-count reconciliation. The stream digest is computed by the pipeline, not independently supplied by Lichess. A 20,000-game parser preflight matched primary counts and rejected a duplicate replay. The complete stream matched all signed-cell counts across two accumulation paths and reconciled the public raw-game total. The paths share the low-level PGN parsing/classification code; this is not independent semantic verification of ending labels. Player identifiers are not included in the public outputs.
 
 The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/commit/3ceb410afe1ec078e250a1c1ca348fef9b9b89bd}{original acceptance files} precede the \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/commit/8d3cb7e3e00b9a4bba58abb3a751979fc91b2140}{historical replacement}. The \href{https://github.com/IARNOUS/Emergent-Statistical-Structure-and-Competing-Termination-Dynamics-in-Chess/actions/runs/50358066170/job/155352917755}{validation job} checked out that exact replacement at 18:14:24 UTC and recorded the September 2025 archive plan at 18:14:39. The first full 512 MiB chunk was saved at 18:23:22. These records document the order of this run only. The authors chose the year and the digest selected the month. There was no formal randomization across years.
 
@@ -295,4 +295,48 @@ We applied the same player and pair variance calculation to this score. The hist
 \input{residuals.tex}
 
 An interval for a signed residual does not measure uncertainty in a percentage reduction of absolute error. In particular, a ratio of errors can be unstable when its denominator is near zero. We retain the absolute errors for transparency and draw no inference about the percentage gain.
+\clearpage
+\section{Forecast accuracy and profile transfer}
+For each month in turn we trained models on the other three months. At moves 10 and 40 we included games still in progress. The forecast distinguished six outcomes over the next ten moves: a board win by either player, a clock win by either player, a draw, or continuation. Ratings and remaining clock balances formed the baseline. We added the engine evaluation, the number of available forcing moves and recent changes in evaluation from each player's perspective. All inputs describe the game up to the landmark.
+
+Figure~\ref{fig:windows} separates the information used for prediction from the outcome window.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{windows.pdf}
+\caption{Two forecast points in ongoing games. The open circle follows Black's move. The dark line shows the observed history and the colored bar shows the next ten moves. Games may end or continue through the bar. The two rows use different sampling frames, so their counts are not successive survivor totals.}
+\label{fig:windows}
+\end{figure}
+
+The original sample had 100,208 usable games at move 10 and 28,134 at move 40. Some late training groups were empty. We retained the early sample and drew a larger stratified late sample, independently of subsequent outcomes. Of 2,254,170 games still active after move 40 in the enlarged sampling frame, 145,098 were drawn and 144,483 passed the checks. Each of the 336 control--rating--gap groups had at least 71 observations across the three training months in every fold. The supplement describes selection, weighting, engine checks and the comparison with the original fit.
+
+Adding position, forcing options and recent evaluation changes improved the forecasts in each fold. In the enlarged sample the mean logarithmic loss after move 40 fell from 1.2763 for ratings and clocks to 1.1188 for the full model, a 12.3\% reduction. Most of the improvement came from the position evaluation alone (1.1302).
+
+We next averaged the six predicted outcomes over the distribution of landmark states in the training months and reconstructed the winner responses. This is a different test. Forecasting an individual game uses its observed position. Reconstructing the population pattern also requires an accurate description of which positions players reach at each rating level and gap.
+
+\begin{table}[htbp]\centering\small
+\caption{Reconstruction across the four development months. Values are the mean channel separation $H$ and root mean squared errors of the two rating-gap response profiles over 336 band, control, window and month combinations per channel. Smaller errors are better.}
+\label{tab:landmark}
+\begin{tabular}{lrrr}\toprule
+ & $H$ & Board error & Clock error\\\midrule
+Observed & 0.006167 & --- & ---\\
+Original landmark fit & $-0.000118$ & 0.05134 & 0.06272\\
+Expanded states, original coefficients & $-0.000169$ & 0.04501 & 0.05672\\
+Expanded states, refitted coefficients & $-0.000255$ & 0.03453 & 0.04489\\
+Direct profile transfer & 0.006183 & 0.00674 & 0.01484\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{forecasts.pdf}
+\caption{Forecast loss and reconstruction measure different properties. A shows log loss for predictions made after move 40. The original full model adds forcing options and recent evaluation changes. B compares the full model's reconstructed separation $H$ with the full-month estimates. Lines pair the two values for each month and do not denote intervals.}
+\label{fig:forecast}
+\end{figure}
+
+Figure~\ref{fig:forecast} shows the two tests side by side. Expanding coverage reduced both errors but did not recover the channel separation (Table~\ref{tab:landmark}). The sign of the small reconstructed contrast varied with the amount of pooling across gaps. Transferring the empirical profiles directly from the three other full months was much more accurate. That benchmark uses considerably more games and retains the very interaction we seek to explain. These are descriptive comparisons among previously inspected months.
+
+\subsection{Does a more flexible rating response recover the pattern?}
+The original forecasts restrict how the rating gap enters the six outcome logits. For each landmark we therefore added one raw gap slope per rating band and outcome, shared across controls. In four development folds the reconstructed mean $H$ rose from $-0.000255$ to $0.005408$, close to the observed $0.006167$. Mean late log loss changed little (1.11881 to 1.11894). Yet the root mean square error across the underlying responses rose from 0.0399 to 0.0535. The predicted late contribution was negative in all four folds, while the observed contribution was positive in all four. Pooling measured states across gaps left the fitted mean nearly unchanged. The model obtains the separation mainly through its explicit gap coefficients. See Supplementary Table~S2 for the simpler and more flexible specifications.
+
+With the fitted gap response held fixed at the average of its two central bins, variation in measured states across gaps gave a mean $H$ of $-0.000020$ across months, ranging from $-0.000884$ to $+0.000698$. Thus the small mean includes cancellation. We rebuilt the sampled positions and propagated the uncertainty in model fitting and state frequencies across folds, allowing for repeated players. The original reconstruction was $-0.026$ percentage points (marginal 95\% interval $-0.185$ to $0.134$). The flexible model gave $0.541$ points ($-0.667$ to $1.749$), compared with an observed mean of $0.617$. The estimated change between models was $0.566$ points ($-0.627$ to $1.760$). The flexible estimate is consistent with a wide range of values, including zero. The state-frequency interval excludes an effect as large as the observed contrast under the fitted specification ($-0.002$ points, interval $-0.116$ to $0.112$). The supplement gives the assumptions and a separate resampling check.
+\clearpage
 \end{document}
