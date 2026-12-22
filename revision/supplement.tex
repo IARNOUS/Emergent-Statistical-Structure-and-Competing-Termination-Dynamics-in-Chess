@@ -364,15 +364,15 @@ where $W_{hs}$ counts White wins, $N_{hs}$ counts subtype games and $N_s$ is the
 We differentiated the cell formulas with respect to White and Black outcome counts using a complex step of $10^{-18}$. Each game receives the derivative for its cell, subtype and outcome. Scaling the counts within a stage leaves its proportions unchanged, so the count-weighted derivatives sum to zero. We applied the player and unordered-pair variance calculation in the main text, retaining covariance across controls and stages. Intervals are marginal normal approximations without adjustment for the exploratory comparisons and condition on the support decision. We checked both identities against the parent estimates, reproduced the counts above half the starting time and checked the compressed archive against the original stream digest.
 
 \begin{table}[H]\centering\small
-\caption{Board gradient decomposition in percentage points on the eight-bin grid. The combined row equally weights five controls. The minimum count for a nonmate cell in 1+0 was three. Entries are rounded independently.}
-\begin{tabular}{lrrr}\toprule
-Control & Board & Composition & Within types\\\midrule
-3+0 & $-0.458$ & $-0.079$ & $-0.379$\\
-3+2 & $-0.227$ & $-0.044$ & $-0.183$\\
-5+0 & $-0.402$ & $-0.032$ & $-0.370$\\
-10+0 & $-0.147$ & $-0.032$ & $-0.115$\\
-10+5 & $-0.369$ & $-0.046$ & $-0.323$\\\midrule
-Combined & $-0.321$ & $-0.047$ & $-0.274$\\
+\caption{Board gradient decomposition on the eight-bin grid in percentage points. The two within-type columns weight each change in response by the mean of its early and late shares in each cell. The smallest nonmate cell in 1+0 had three games. Values are rounded independently.}
+\begin{tabular}{lrrrrr}\toprule
+Control & Board & Composition & Checkmate & Other & Within total\\\midrule
+3+0 & $-0.458$ & $-0.079$ & $-0.251$ & $-0.128$ & $-0.379$\\
+3+2 & $-0.227$ & $-0.044$ & $-0.095$ & $-0.088$ & $-0.183$\\
+5+0 & $-0.402$ & $-0.032$ & $-0.182$ & $-0.188$ & $-0.370$\\
+10+0 & $-0.147$ & $-0.032$ & $-0.081$ & $-0.035$ & $-0.115$\\
+10+5 & $-0.369$ & $-0.046$ & $-0.216$ & $-0.107$ & $-0.323$\\\midrule
+Mean & $-0.321$ & $-0.047$ & $-0.165$ & $-0.109$ & $-0.274$\\
 \bottomrule\end{tabular}
 \end{table}
 Using four bins on the same controls gave composition and within-type estimates of $-0.050$ and $-0.257$ points. Two bins gave $-0.036$ and $-0.237$. Including 1+0 in the centered calculation gave checkmate and nonmate contributions of $-0.258$ ($-0.324$ to $-0.193$) and $-0.072$ ($-0.123$ to $-0.022$). These classify games by ending and answer a different question from the composition calculation.
@@ -398,5 +398,64 @@ Cutoff & At or below & Above\\\midrule
 \bottomrule\end{tabular}
 \end{table}
 
-For the direct gradient above half the starting time, the smallest cell counts were 0, 1, 5, 8, 23 and 1 in control order. Pooling raised the minimum to 64. With increments included, the pooled minimum was 54 and the pooled estimate was $-0.459$ ($-1.042$ to $0.124$). The corresponding lower-balance estimate was $0.510$ ($0.369$ to $0.651$). With two gap bins, 3+2, 5+0, 10+0 and 10+5 supported a direct high-balance gradient above half of base. Their equal-weight mean was $-0.065$ ($-0.707$ to $0.576$). These comparisons leave the direction of the high-balance gradient uncertain.
+Pooling games across controls at half the starting time gave a high-balance gradient of $-0.292$ points ($-0.823$ to $0.239$) and a lower-balance gradient of $+0.513$ ($0.371$ to $0.656$). Control weights in these pooled comparisons vary across cells and groups. For the direct gradient above half the starting time, the smallest cell counts were 0, 1, 5, 8, 23 and 1 in control order. Pooling raised the minimum to 64. With increments included, the pooled minimum was 54 and the pooled estimate was $-0.459$ ($-1.042$ to $0.124$). The corresponding lower-balance estimate was $0.510$ ($0.369$ to $0.651$). With two gap bins, 3+2, 5+0, 10+0 and 10+5 supported a direct high-balance gradient above half of base. Their equal-weight mean was $-0.065$ ($-0.707$ to $0.576$). These comparisons leave the direction of the high-balance gradient uncertain.
+\clearpage
+\subsection{Clock composition on matched controls}
+We used the same symmetric identity as for checkmates. A control enters only when both groups pass the 25-game minimum in every cell. Neither definition of the 50\% cutoff supports any control with eight bins. Each row below refers to its own controls and resolution. The two terms sum to the clock gradient on that grid, not to the separation between board and clock gradients.
+\begin{table}[H]\centering\small
+\caption{Supported clock decompositions in percentage points with marginal 95\% intervals. Control codes 0--5 denote 1+0, 3+0, 3+2, 5+0, 10+0 and 10+5. Budget includes accrued increment.}
+\begin{tabular}{lrlrr}\toprule
+Cutoff & Bins & Codes & Composition & Within groups\\\midrule
+Base 50\% & 4 & 4 & $0.239\ [-0.252,0.731]$ & $0.002\ [-0.577,0.580]$\\
+Base 50\% & 2 & 2345 & $0.070\ [-0.187,0.327]$ & $-0.028\ [-0.352,0.297]$\\
+Budget 50\% & 4 & 4 & $0.239\ [-0.252,0.731]$ & $0.002\ [-0.577,0.580]$\\
+Budget 50\% & 2 & 34 & $0.092\ [-0.283,0.467]$ & $-0.105\ [-0.524,0.313]$\\
+Base 10\% & 8 & 2 & $0.168\ [-0.073,0.409]$ & $0.114\ [-0.262,0.490]$\\
+Base 10\% & 4 & 12 & $0.163\ [-0.052,0.378]$ & $0.136\ [-0.142,0.415]$\\
+Base 10\% & 2 & 12345 & $0.194\ [-0.007,0.394]$ & $-0.121\ [-0.381,0.140]$\\
+Budget 10\% & 8 & 2 & $0.209\ [-0.055,0.474]$ & $0.073\ [-0.317,0.462]$\\
+Budget 10\% & 4 & 12 & $0.178\ [-0.043,0.400]$ & $0.121\ [-0.162,0.404]$\\
+Budget 10\% & 2 & 12345 & $0.180\ [-0.025,0.384]$ & $-0.107\ [-0.371,0.157]$\\
+\bottomrule\end{tabular}
+\end{table}
+\subsection{Accounting for the strict filter}
+Let $L$, $M$ and $U$ denote at most 10\%, above 10\% through 50\%, and above 50\% of base time. For each control, rating band, gap and stage we obtained the middle group's counts by subtracting the lower cumulative count from the higher one, separately for each winner. We checked the totals against both archived binary splits. Let $q_L$ be the White-win probability among retained games and $q$ the corresponding probability among all forfeits in a cell. With $N$ the number of forfeits,
+\[
+ q-q_L=\frac{W_M-N_M q_L}{N}+\frac{W_U-N_U q_L}{N}.
+\]
+The identity requires no conditional estimate for an empty excluded cell. Applying the stage difference and the gap and rating slopes gives the full gradient minus the filtered gradient. The board gradient cancels. The benchmark $q_L$ varies across cells, unlike the fixed one-half benchmark for centered contributions in the main text.
+
+\begin{table}[H]\centering\small
+\caption{Contributions to the reduction in $H$ after retaining balances of at most 10\% of starting time. Positive numbers indicate a smaller filtered estimate.}
+\begin{tabular}{lrrr}\toprule
+Control & Above 10\% through 50\% & Above 50\% & Total reduction\\\midrule
+1+0 & 0.021 & 0.268 & 0.289\\
+3+2 & 0.097 & 0.322 & 0.419\\
+Mean & 0.059 & 0.295 & 0.354\\\bottomrule
+\end{tabular}
+\end{table}
+The paired 95\% interval for the total reduction is $[0.161,0.547]$. The separate reductions and the two within-board contributions are descriptive point estimates from archived counts. The counts do not preserve the player links needed for separate dyadic intervals. The original intervals for their sums cannot be assigned to the individual pieces.
+\clearpage
+\section{Temporal transfer of conditional winner profiles}
+The landmark experiment samples ongoing games. We next fit a different model using all eligible decisive outcomes in the same windows. We condition on the eventual stage and channel, information unavailable to a forecaster. This isolates the statistical form of the winner association. The September 2025 data were already known when we designed this comparison. We fit coefficients on the four development archives only.
+
+Let $v=(r_R-15)/6$ denote centered mean rating on $[-1,1]$. We fit
+\[
+ \operatorname{logit}q_{cRgsk}=\alpha_{cRsk}+g(\beta_{csk}+v\,\gamma_{sk}).
+\]
+If $\gamma_{sk}=a_s+b_k$, the difference between the two channel slopes in $v$ is constant across stages on the logit scale. The corresponding probability contrast can still vary through the logistic transformation. We compare this restriction with four freely varying stage and channel coefficients, then replace $v\gamma_{sk}$ by a separate term for each band, stage and channel. Finally, we allow a separate gap slope for every combination of control, band, stage and channel. This removes the restriction that controls share the same band pattern. With a separate slope for every combination, this final model transfers smoothed rating profiles between months. Its agreement with the historical sample measures temporal stability and gives no independent account of why the profiles arise.
+
+\begin{table}[H]\centering\small
+\caption{Temporal transfer of the September 2025 contrast with ending and stage known. Entries are 1,000 times the signed contributions and their sum, rounded independently. Both categorical fits use the same four development months.}\label{tab:conditional}
+\begin{tabular}{lrrr}\toprule
+Specification & Early & Late & Total\\\midrule
+Observed & 4.880 & 1.081 & 5.961\\
+Additive rating effects & 2.938 & $-2.976$ & $-0.038$\\
+Stage and channel interaction & 7.472 & 0.014 & 7.486\\
+Band effects shared across controls & 6.147 & $-0.052$ & 6.095\\
+Band effects specific to each control & 4.919 & 0.948 & 5.867\\\bottomrule
+\end{tabular}
+\end{table}
+
+The additive fit gave $H=-0.000038$ (Table~\ref{tab:conditional}). The logistic transformation alone generated little separation under this specification. Allowing the band pattern to differ by control reduced the absolute error in the late contribution from 0.001134 to 0.000134, an 88.2\% reduction in this archive. The predicted early and late terms were both positive. The fitted late contribution rose by 0.100 percentage points (paired 95\% interval 0.049 to 0.151). This is a change in predictions. To assess agreement with the historical observation, we combined uncertainty from the training and test replays, allowing for unknown covariance across archives. The late residual, observed minus predicted, was 0.113 percentage points with shared terms (conservative interval $-0.058$ to $0.285$) and 0.013 with separate terms ($-0.181$ to $0.208$). Both intervals include zero. The reduction in absolute error is descriptive. These comparisons do not establish a systematic error in either model.
 \end{document}
