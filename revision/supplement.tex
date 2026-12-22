@@ -351,7 +351,7 @@ Fix a control, rating band and signed gap. Let $p_s$ be the share of subtype 1 w
  \Delta q=(\bar q_1-\bar q_0)\Delta p
        +\bar p\,\Delta q_1+(1-\bar p)\Delta q_0 .
 \]
-Applying the same gap slope, rating slope and control mean to each summand gives a composition component and two within-subtype components. We combine the last two. All components use identical controls.
+Applying the same gap slope, rating slope and control mean to each summand gives a composition component and two within-subtype components. All components use identical controls. The last two terms still use weights that vary with mean rating. The first split therefore isolates changes in the mix across stages only.
 
 A second identity retains all six controls even if a rare subtype is absent from some cells. Define
 \[
@@ -375,7 +375,7 @@ Control & Board & Composition & Checkmate & Other & Within total\\\midrule
 Mean & $-0.321$ & $-0.047$ & $-0.165$ & $-0.109$ & $-0.274$\\
 \bottomrule\end{tabular}
 \end{table}
-Using four bins on the same controls gave composition and within-type estimates of $-0.050$ and $-0.257$ points. Two bins gave $-0.036$ and $-0.237$. Including 1+0 in the centered calculation gave checkmate and nonmate contributions of $-0.258$ ($-0.324$ to $-0.193$) and $-0.072$ ($-0.123$ to $-0.022$). These classify games by ending and answer a different question from the composition calculation.
+For this stage-only decomposition, four bins on the same controls gave composition and within-type estimates of $-0.050$ and $-0.257$ points. Two bins gave $-0.036$ and $-0.237$. Including 1+0 in the centered calculation gave checkmate and nonmate contributions of $-0.258$ ($-0.324$ to $-0.193$) and $-0.072$ ($-0.123$ to $-0.022$). These classify games by ending and answer a different question from the composition calculation.
 
 \begin{table}[H]\centering\small
 \caption{Time forfeits with a last balance above half the indicated budget. Percentages use the same denominator within each row. The two definitions coincide without an increment.}
@@ -399,6 +399,33 @@ Cutoff & At or below & Above\\\midrule
 \end{table}
 
 Pooling games across controls at half the starting time gave a high-balance gradient of $-0.292$ points ($-0.823$ to $0.239$) and a lower-balance gradient of $+0.513$ ($0.371$ to $0.656$). Control weights in these pooled comparisons vary across cells and groups. For the direct gradient above half the starting time, the smallest cell counts were 0, 1, 5, 8, 23 and 1 in control order. Pooling raised the minimum to 64. With increments included, the pooled minimum was 54 and the pooled estimate was $-0.459$ ($-1.042$ to $0.124$). The corresponding lower-balance estimate was $0.510$ ($0.369$ to $0.651$). With two gap bins, 3+2, 5+0, 10+0 and 10+5 supported a direct high-balance gradient above half of base. Their equal-weight mean was $-0.065$ ($-0.707$ to $0.576$). These comparisons leave the direction of the high-balance gradient uncertain.
+\clearpage
+\subsection{Holding board shares fixed across rating bands}
+In the preceding table the checkmate weight $\bar p_{crg}$ is the arithmetic mean of the early and late checkmate shares for control $c$, rating band $r$ and signed gap $g$. Define $p^*_{cg}=\tfrac17\sum_r\bar p_{crg}$. This weighting preserves differences across controls and gaps while treating all seven rating bands equally. In each cell, with $m$ and $o$ denoting White-win fractions in checkmate and other board wins, respectively,
+\begin{align*}
+\Delta q={}&(\bar m-\bar o)\Delta p
+ +(\bar p-p^*)(\Delta m-\Delta o)\\
+ &+p^*\Delta m+(1-p^*)\Delta o .
+\end{align*}
+The first term measures changes in mix between stages. The second measures the difference that arises when the stage-averaged weights vary across rating bands instead of staying fixed at $p^*$. It includes the interaction of these weights with the two response changes. The last two terms are the fixed-share contributions. Applying the original linear contrast to each term gives the following identity on the same five controls. The allocation depends on the reference weights. It does not identify a causal effect of rating.
+
+\begin{table}[H]\centering\small
+\caption{Board gradient with fixed shares in percentage points. The two mix columns and the two fixed-share columns sum to the board gradient before rounding. The final column sums the two fixed-share terms.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}\toprule
+ & & \multicolumn{2}{c}{Changes in mix} & \multicolumn{3}{c}{Fixed shares}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+Control & Board & Stage & Rating & Checkmate & Other & Combined\\\midrule
+3+0 & $-0.458$ & $-0.079$ & $-0.031$ & $-0.210$ & $-0.138$ & $-0.348$\\
+3+2 & $-0.227$ & $-0.044$ & $-0.042$ & $-0.082$ & $-0.059$ & $-0.142$\\
+5+0 & $-0.402$ & $-0.032$ & $-0.061$ & $-0.134$ & $-0.175$ & $-0.309$\\
+10+0 & $-0.147$ & $-0.032$ & $-0.043$ & $-0.076$ & $+0.004$ & $-0.072$\\
+10+5 & $-0.369$ & $-0.046$ & $-0.093$ & $-0.172$ & $-0.058$ & $-0.230$\\\midrule
+Mean & $-0.321$ & $-0.047$ & $-0.054$ & $-0.135$ & $-0.085$ & $-0.220$\\
+\bottomrule\end{tabular}
+\end{table}
+With the varying weights, the within-type term was 85.5\% of the observed board gradient. Holding shares fixed across bands reduces this to 68.7\%. The stage mix, rating mix, fixed checkmate and fixed nonmate contributions are 14.5\%, 16.8\%, 42.1\% and 26.6\% of the original decline. These are ratios of signed means before rounding, not means of ratios. The player-adjusted interval for the original within-type term does not apply to the standardized term or the ratio. We computed no separate intervals from the aggregate counts.
+
 \clearpage
 \subsection{Clock composition on matched controls}
 We used the same symmetric identity as for checkmates. A control enters only when both groups pass the 25-game minimum in every cell. Neither definition of the 50\% cutoff supports any control with eight bins. Each row below refers to its own controls and resolution. The two terms sum to the clock gradient on that grid, not to the separation between board and clock gradients.
@@ -434,7 +461,7 @@ Control & Above 10\% through 50\% & Above 50\% & Total reduction\\\midrule
 Mean & 0.059 & 0.295 & 0.354\\\bottomrule
 \end{tabular}
 \end{table}
-The paired 95\% interval for the total reduction is $[0.161,0.547]$. The separate reductions and the two within-board contributions are descriptive point estimates from archived counts. The counts do not preserve the player links needed for separate dyadic intervals. The original intervals for their sums cannot be assigned to the individual pieces.
+The paired 95\% interval for the total reduction is $[0.161,0.547]$. The above-half group accounts for 83.3\% of the reduction and the middle group for 16.7\%. The separate reductions and the individual board components are descriptive point estimates from archived counts. The counts do not preserve the player links needed for separate dyadic intervals. The original intervals for their sums cannot be assigned to the individual pieces.
 \clearpage
 \section{Temporal transfer of conditional winner profiles}
 The landmark experiment samples ongoing games. We next fit a different model using all eligible decisive outcomes in the same windows. We condition on the eventual stage and channel, information unavailable to a forecaster. This isolates the statistical form of the winner association. The September 2025 data were already known when we designed this comparison. We fit coefficients on the four development archives only.
