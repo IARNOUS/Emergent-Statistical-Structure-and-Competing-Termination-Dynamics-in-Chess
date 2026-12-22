@@ -1,0 +1,76 @@
+Response to the second review
+Rating advantage, game length and the way chess games end
+Timothy Van Ryn and Ibrahim Arnous
+We retained the original research question. The two gradient tests were fixed before the historical
+comparison. All analyses requested in this round are exploratory. Estimates below are in percentage
+points per 100 points each of rating advantage and mean rating.
+
+1   The omitted comparison
+The abstract and Table 3 now report the original eight-bin comparison first. Only 1+0 and 3+2 met
+the cell minimum at the 10% cutoff. Their separation fell from 0.935 to 0.581, a reduction of 38%
+(paired change −0.354, 95% interval [−0.547, −0.161]). The positive estimate after filtering and the
+reduction are both relevant. The all-control four-bin interval for change at 50% includes a loss of half
+the reference.
+
+2   Time remaining at the last move
+Outside 1+0, 438,825 of 569,723 early forfeits (77.02%) followed a last recorded balance above half the
+starting time. The corresponding share in 10+0 was 91.44%. We explicitly describe the substantial
+time remaining then. We cannot determine whether time pressure developed later or whether the
+player disconnected, disengaged or continued thinking.
+
+3   Separate forfeit categories
+Section 4.6 and Supplement Section 12 separate forfeits at half the starting time. No control alone
+supported every high-balance cell on the original grid. Pooling games gave a direct high-balance
+estimate of −0.292 (−0.823 to 0.239). On the original equal-control grid the centered contributions
+were −0.075 above half and +0.340 at or below half. These sum to the original clock gradient. They
+measure each group’s contribution with a fixed denominator. Filtering changes the denominator.
+
+4   Board wins
+We now lead with the negative board gradient. Applying the mixing identity within board games
+gave −0.047 points from changing checkmate shares and −0.274 from changes within types. The
+latter accounts for 85% of the decline on the five supported controls. In 1+0 the smallest nonmate
+cell contained three games.
+
+5   Accrued increment
+We repeated both splits using base plus increment times the loser’s completed moves. In 10+5 the
+share of late forfeits above half fell from 13.91% to 8.07%. The contribution above half across all
+controls changed little, from −0.075 to −0.072.
+
+
+
+
+                                                   1
+6   Rating reliability
+Requiring ten earlier games in the same pool reduced the local dip near 1500 from 0.643 to 0.350
+points. The date-matched change in H was small (−0.035, interval [−0.205, 0.134]). We retained the
+September screen. We did not add August or condition on rating changes from the focal game, which
+depend partly on its result. The screen misses inactive veterans and does not establish equivalence
+or identify provisional status.
+
+7   Position frequencies
+Section 5 now leads its forecast analysis with the state-frequency estimate of −0.002 ([−0.116, 0.112]).
+Both limits are within one fifth of the observed 0.617. This is a comparison with a point estimate
+under one fitted response, not a causal upper bound. We moved the detailed flexible fits to the
+supplement.
+
+8   Profile transfer
+We describe the control-specific fit as a test of temporal stability. It estimates a gap slope for every
+combination of band, stage, control and ending. Successful transfer does not explain why those slopes
+arose.
+
+9   Rating pools
+Giving the three pools equal weight doubles the influence of 1+0 from one sixth to one third. We
+interpret the larger separation as sensitivity to weighting.
+
+Additional comments           Design and presentation
+The abstract labels prespecified and exploratory findings. Section 3 notes that commit timestamps
+are author-supplied and that the digest made September knowable before the choice of year was
+recorded. The workflow documents the order of checkout and acquisition in that run. There was no
+independent preregistration. We removed the broad emergence question and brought the reference
+values for each set of controls, dates and bins together in Table 3.
+
+
+
+
+                                                   2
+
