@@ -1,0 +1,17 @@
+name: Verify identities on archived counts
+on:
+  push:
+    branches: [chess-fourth-review]
+    paths: ['.github/workflows/fourth-counts.yml','revision/fixed_shares.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth=1 origin phase-z-results-50902117699-1
+          cd revision
+          for f in grid results; do git show FETCH_HEAD:split-$f.csv > split-$f.csv; done
+          python fixed_shares.py
