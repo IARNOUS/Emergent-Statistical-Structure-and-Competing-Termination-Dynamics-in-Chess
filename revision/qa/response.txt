@@ -1,0 +1,44 @@
+Response to the fourth review
+Rating advantage, game length and the way chess games end
+Timothy Van Ryn and Ibrahim Arnous
+Thank you for identifying the distinction between changes in composition across stages and across
+rating bands. We made the requested check using the archived cell counts. We retained the original
+five eligible controls and eight signed rating gaps. We did not select new games or fit new models.
+
+1   Holding board shares fixed
+For each control and signed gap, we averaged checkmate shares equally over the seven rating bands
+and the two stages. We then used that single share in all seven bands. The reference therefore
+preserves gap and control differences. Section 4.6 and Supplement Section 12 give the construction
+and a control-by-control table.
+
+               Contribution                               Percentage points   Share of decline
+               Change in mix between stages                         −0.047             14.5%
+               Variation in mix across rating bands                 −0.054             16.8%
+               Checkmate with fixed shares                          −0.135             42.1%
+               Other board wins with fixed shares                   −0.085             26.6%
+               Board gradient                                       −0.321            100.0%
+
+
+The combined fixed-share contribution was −0.220 percentage points (68.7% of the decline). The
+original 85.5% included the rating composition term. The fixed-share checkmate contribution re-
+mained negative in all five controls. Other board wins contributed +0.004 in 10+0. The new terms
+are descriptive estimates. Intervals for the previous decomposition cannot be transferred to them.
+
+2   What the clock filter changes
+In 1+0 and 3+2 the above-half group accounted for 83% of the reduction and 47% of the original
+clock gradient. The centered contribution was slightly negative. These calculations compare the
+same games against different reference win rates. We now state explicitly that the 0.059 and 0.295
+components have no separate intervals. The total reduction was 0.354 points with a paired 95%
+interval of 0.161 to 0.547. The reason for stopping remains unknown.
+
+3   Wording and scope
+The abstract says that the restricted clock gradient fell to near zero. Section 4 reports the estimate
+of −0.045 and its marginal 95% interval of [−0.262, 0.172]. We consolidated the exploratory labels in
+the introduction and described data handling. The December protocol is a separate draft. We make
+no claim of prospective validation.
+
+
+
+
+                                                      1
+
