@@ -1,0 +1,33 @@
+name: Lead dynamics pilot
+on:
+  push:
+    branches: [chess-lead-pilot-01]
+    paths: ['.github/workflows/lead-pilot.yml']
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          pip install zstandard
+          for pair in '11 10' '09 01'; do
+            ids=""
+            for m in $pair; do
+              mkdir -p /tmp/run-$m
+              (cd /tmp/run-$m && python "$GITHUB_WORKSPACE/research_support/lead_pilot/sample.py" "$m") &
+              ids="$ids $!"
+            done
+            for pid in $ids; do wait "$pid"; done
+          done
+          mkdir lead-results
+          cp /tmp/run-*/pilot-*.csv.gz lead-results/
+          git switch -c lead-aggregates-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f lead-results/*.gz
+          git commit -m "Record aggregate lead counts for four development samples"
+          git push origin HEAD
