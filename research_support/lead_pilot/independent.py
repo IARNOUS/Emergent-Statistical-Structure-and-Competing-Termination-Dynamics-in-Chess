@@ -1,9 +1,10 @@
 """Exploratory development sample. Aggregate counters only."""
-import chess,math,re,sys,collections,hashlib,subprocess,zstandard,io,gzip,csv
+import os,chess,math,re,sys,collections,hashlib,subprocess,zstandard,io,gzip,csv
 m=sys.argv[1]
 url=f'https://database.lichess.org/standard/lichess_db_standard_rated_2026-{m}.pgn.zst'
 size=48*1024**2
-subprocess.run(['curl','--fail','--silent','--show-error','-L','-r',f'0-{size-1}','--max-filesize',str(size),'-D','headers','-o','block',url],check=True)
+if not os.path.exists('block'):
+ subprocess.run(['curl','--fail','--silent','--show-error','-L','-r',f'0-{size-1}','--max-filesize',str(size),'-D','headers','-o','block',url],check=True)
 import os
 assert os.path.getsize('block')==size and f'bytes 0-{size-1}/' in open('headers').read().lower()
 print(m,hashlib.sha256(open('block','rb').read()).hexdigest(),flush=True)
@@ -55,12 +56,13 @@ def run(h,line):
 
  if n<=20 or band not in [900,1100,1900,2100]:return
  au['target']+=1
- moves=stripper.sub(b' ',line).split()[:-1]
+ moves=[v.rstrip(b'!?') for v in stripper.sub(b' ',line).split()[:-1]]
  if len(moves)!=n:
   au['count_error']+=1;return
  pos=chess.Board()
  try:
-  for mv in moves[:20]:pos.push_san(mv.decode())
+  for mv in moves[:60]:pos.push_san(mv.decode())
+  while pos.ply()>20:pos.pop()
  except ValueError:
   au['parse_error']+=1;return
  x=evaluate(pos,800);b=bucket(x)
