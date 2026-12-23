@@ -1,0 +1,43 @@
+name: Chess opportunity audit
+on:
+  push:
+    branches: [chess-opportunity-01]
+    paths: ['.github/workflows/tact.yml']
+permissions:
+  contents: write
+jobs:
+  sample:
+    strategy:
+      fail-fast: false
+      matrix:
+        month: ['01','09','10','11']
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          m="${{ matrix.month }}"
+          git fetch --depth=1 origin memory-results-51416897213-1
+          mkdir -p /tmp/tact
+          git show FETCH_HEAD:memory-results/mem-$m.csv.gz > /tmp/tact/mem-$m.csv.gz
+          (cd /tmp/tact && curl --retry 4 --fail -sS -L -r 0-50331647 --max-filesize 50331648 -D headers -o block "https://database.lichess.org/standard/lichess_db_standard_rated_2026-$m.pgn.zst") &
+          pid=$!
+          sudo apt-get update -qq
+          sudo apt-get install -y stockfish
+          pip install zstandard chess==1.11.2
+          wait "$pid"
+          ids=""
+          for i in 0 1 2 3; do
+            (cd /tmp/tact && python "$GITHUB_WORKSPACE/research_support/lead_pilot/tact.py" "$m" "$i") &
+            ids="$ids $!"
+          done
+          for pid in $ids; do wait "$pid"; done
+          mkdir tact-results
+          gzip -dc /tmp/tact/tact*.gz | gzip > tact-results/tact-$m.csv.gz
+          git switch -c tact-results-$GITHUB_RUN_ID-$m-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f tact-results/*.gz
+          git commit -m "Anonymous opportunity measurements"
+          git push origin HEAD
