@@ -8,20 +8,31 @@ permissions:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - run: |
           set -eu
+          getpair() {
+            for mm in "$@"; do
+              mkdir -p /tmp/run-$mm
+              (cd /tmp/run-$mm && curl --fail -sS -L -r 0-50331647 --max-filesize 50331648 -D headers -o block "https://database.lichess.org/standard/lichess_db_standard_rated_2026-$mm.pgn.zst") &
+              ids="$ids $!"
+            done
+            for pid in $ids; do wait "$pid"; done
+          }
+          (ids=""; getpair 01 09; ids=""; getpair 10 11) &
+          getpid=$!
           sudo apt-get update -qq
           sudo apt-get install -y stockfish
           pip install zstandard chess==1.11.2
+          wait "$getpid"
           ids=""
           for m in 01 09 10 11; do
             mkdir -p /tmp/run-$m
             (cd /tmp/run-$m && python "$GITHUB_WORKSPACE/research_support/lead_pilot/independent.py" "$m") &
             ids="$ids $!"
-            if [ "$m" = 09 ]; then sleep 25; fi
+
           done
           for pid in $ids; do wait "$pid"; done
           mkdir independent
