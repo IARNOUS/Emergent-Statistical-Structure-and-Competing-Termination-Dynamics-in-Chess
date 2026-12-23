@@ -2,7 +2,7 @@
 import re,sys,collections,hashlib,subprocess,zstandard,io,gzip,csv
 m=sys.argv[1]
 url=f'https://database.lichess.org/standard/lichess_db_standard_rated_2026-{m}.pgn.zst'
-size=512*1024**2
+size=48*1024**2
 subprocess.run(['curl','--fail','--silent','--show-error','-L','-r',f'0-{size-1}','--max-filesize',str(size),'-D','headers','-o','block',url],check=True)
 import os
 assert os.path.getsize('block')==size and f'bytes 0-{size-1}/' in open('headers').read().lower()
