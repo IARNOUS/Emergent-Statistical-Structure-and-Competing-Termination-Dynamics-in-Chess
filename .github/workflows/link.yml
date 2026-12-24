@@ -1,0 +1,55 @@
+name: Repeated player uncertainty
+on:
+  push:
+    branches: [chess-opportunity-01]
+    paths: ['.github/workflows/link.yml']
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          git fetch --depth=1 origin memory-results-51416897213-1
+          getpair() {
+            for mm in "$@"; do
+              mkdir -p /tmp/run-$mm
+              (cd /tmp/run-$mm && curl --retry 4 --fail -sS -L -r 0-50331647 --max-filesize 50331648 -D headers -o block "https://database.lichess.org/standard/lichess_db_standard_rated_2026-$mm.pgn.zst") &
+              ids="$ids $!"
+            done
+            for pid in $ids; do wait "$pid"; done
+          }
+          (ids=""; getpair 01 09; ids=""; getpair 10 11) &
+          getpid=$!
+          sudo apt-get update -qq
+          sudo apt-get install -y stockfish
+          pip install numpy zstandard chess==1.11.2
+          wait "$getpid"
+          ids=""
+          for m in 01 09 10 11; do
+            mkdir -p /tmp/run-$m
+            git show FETCH_HEAD:memory-results/mem-$m.csv.gz > /tmp/run-$m/mem-$m.csv.gz
+            (cd /tmp/run-$m && python "$GITHUB_WORKSPACE/research_support/lead_pilot/link.py" "$m") &
+            ids="$ids $!"
+
+          done
+          for pid in $ids; do wait "$pid"; done
+          mkdir combined
+          cd combined
+          for m in 01 09 10 11; do
+            git fetch --depth=1 origin tact-results-51443841584-$m-1
+            git show FETCH_HEAD:tact-results/tact-$m.csv.gz > tact-$m.csv.gz
+            git fetch --depth=1 origin path-results-51444033226-1
+            git show FETCH_HEAD:path-results/path-$m.csv.gz > path-$m.csv.gz
+          done
+          OPENBLAS_NUM_THREADS=1 LINK=1 python "$GITHUB_WORKSPACE/research_support/lead_pilot/audit.py"
+          git switch -c intervals-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dyadic.csv
+          git commit -m "Player-adjusted interval estimates"
+          git push origin HEAD
+
