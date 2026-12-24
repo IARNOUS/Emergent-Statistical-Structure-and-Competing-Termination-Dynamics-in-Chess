@@ -1,0 +1,43 @@
+name: First passage fpreduce
+on:
+  push:
+    branches: [first-passage-consolidation]
+    paths: ['.github/workflows/fpreduce.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          pip install -q numpy pandas
+          mkdir packed
+          for entry in 2026-11:paper-data-november-49746278809 2026-10:paper-data-october-49850160426 2026-09:7206b5147b391dbb0200894fb7d1a239b1399757 2026-01:phase-j-jan-50111522806-1 2025-09:phase-p-2025-09-50358066170-1-results; do
+           m=${entry%:*}
+           ref=${entry#*:}
+           mkdir -p input/$m
+           git fetch --depth=1 origin $ref
+           file=$(git ls-tree -r --name-only FETCH_HEAD | grep -E '(^|/)extended_hist.csv.gz$'|head -1 || :)
+           if [ -n "$file" ] && [[ "$file" != part-* ]]; then
+            git show FETCH_HEAD:$file > input/$m/merged.gz
+           else
+            git fetch --depth=1 origin checkpoint-v2-$m
+            for fn in $(git ls-tree -r --name-only FETCH_HEAD |grep '/extended_hist.csv.gz$'); do git show FETCH_HEAD:$fn > input/$m/$(dirname "$fn").gz; done
+           fi
+           git rev-parse FETCH_HEAD >> packed/commits.txt
+           python -u fpstudy/reduce.py $m
+          done
+          ls -l packed
+          
+          for f in packed/*.npz; do split -b 470000 -d "$f" "$f."; done
+          git switch -c fp-archive-$GITHUB_RUN_ID
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f packed/*.npz.* packed/commits.txt
+          git commit -m "Preserve anonymous sufficient statistics for five-month validation"
+          git push origin HEAD
