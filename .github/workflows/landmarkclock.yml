@@ -16,7 +16,7 @@ jobs:
           set -euo pipefail
           pip install -q pandas
           git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
-          f=$(git ls-tree -r --name-only FETCH_HEAD | grep -E '(^|/)extended_hist.csv.gz|head -1)
+          f=$(git ls-tree -r --name-only FETCH_HEAD | grep -E '(^|/)extended_hist.csv.gz' | head -1)
           git show "FETCH_HEAD:$f" > sept.gz
           python - <<'ENDPY'
           import pandas as pd
