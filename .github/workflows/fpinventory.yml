@@ -1,0 +1,24 @@
+name: First passage fpinventory
+on:
+  push:
+    branches: [first-passage-consolidation]
+    paths: ['.github/workflows/fpinventory.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls .github/workflows
+          ls src
+          grep -inE 'extended_hist|50111522806|checkpoint-v2-' .github/workflows/*.yml | head -60
+          for br in phase-j-jan-50111522806-1 phase-p-2025-09-50358066170-1-results checkpoint-v2-2026-11; do
+           git fetch --depth=1 origin $br
+           git ls-tree -rl FETCH_HEAD | sort -k4rn | head -10
+          done
+          for id in 50111522806 50358066170; do gh api repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts --jq '.artifacts[]|[.name,.size_in_bytes,.expired]|@tsv' | head -18; done
