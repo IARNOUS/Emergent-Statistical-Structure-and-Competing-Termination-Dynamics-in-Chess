@@ -1,0 +1,28 @@
+name: Verify September time-forfeit draw counts
+on:
+  push:
+    branches: [publication-risk-20261224]
+    paths: ['.github/workflows/landmarkclock.yml']
+permissions:
+  contents: read
+jobs:
+  reduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          pip install -q pandas
+          git fetch --depth=1 origin 42a0631ee8bed2436a06eb22ab771ce2b2026807
+          f=$(git ls-tree -r --name-only FETCH_HEAD | grep -E '(^|/)extended_hist.csv.gz|head -1)
+          git show "FETCH_HEAD:$f" > sept.gz
+          python - <<'ENDPY'
+          import pandas as pd
+          d=pd.read_csv('sept.gz')
+          m=(d.plies+1)//2
+          x=d[d.rating.between(800,2199)&d.gap.between(-100,99)&(m.between(11,20)|m.between(41,50))]
+          print(x.groupby(['cause','result'])['count'].sum().to_string())
+          print(x[x.result.isin(['1-0','0-1'])]['count'].sum())
+          ENDPY
