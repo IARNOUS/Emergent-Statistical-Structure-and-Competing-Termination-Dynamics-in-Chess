@@ -1,0 +1,670 @@
+name: Prior activity and checkmate censoring in September
+on:
+  push:
+    branches: [ending-audit-dec25]
+    paths: ['.github/workflows/history.yml']
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: bash
+        run: |
+          set -euo pipefail
+          pip install -q numpy==2.3.5 requests
+          mkdir -p "$RUNNER_TEMP/tmpaudit"
+          wd="$RUNNER_TEMP/tmpaudit"
+          cat > "$wd/scan.cpp" <<'ENDCODE'
+          // Independent Lichess PGN stream reducer. No player IDs in results.
+          #include <algorithm>
+          #include <array>
+          #include <cctype>
+          #include <cstdlib>
+          #include <fstream>
+          #include <iostream>
+          #include <map>
+          #include <stdexcept>
+          #include <string>
+          #include <tuple>
+          #include <set>
+          using namespace std;
+          using ll=long long;
+          int floorbin(int x,int w){return x>=0?x/w*w:-((-x+w-1)/w)*w;}
+          string lower(string s){for(char &c:s)c=tolower((unsigned char)c);return s;}
+          int rating(const string& s){try{size_t n;int r=stoi(s,&n);return n==s.size()&&r>0&&r<10000?r:-1;}catch(...){return -1;}}
+          struct Game{
+           string event,white,black,wr,br,tc,result,term,lastsan;
+           int plies=0,depth=0; bool comment=false,ended=false;
+           void moves(const string& line){
+            string tok;
+            auto flush=[&](){
+             if(tok.empty())return;
+             if(tok=="1-0"||tok=="0-1"||tok=="1/2-1/2"||tok=="*"){ended=true;tok.clear();return;}
+             size_t i=0;while(i<tok.size()&&(isdigit((unsigned char)tok[i])||tok[i]=='.'))++i;
+             // A result token is handled above; support SAN attached to move numbers.
+             if(i<tok.size()&&!ended&&tok[i]!='$'&&tok[i]!='!'&&tok[i]!='?'&&tok[i]!='%'){++plies;lastsan=tok.substr(i);}
+             tok.clear();
+            };
+            for(char c:line){
+             if(comment){if(c=='}')comment=false;continue;}
+             if(c=='{'){flush();comment=true;continue;}
+             if(c=='('){flush();++depth;continue;}
+             if(c==')'){flush();if(depth>0)--depth;continue;}
+             if(depth)continue;
+             if(c==';'){flush();break;}
+             if(isspace((unsigned char)c)){flush();continue;}
+             tok+=c;
+            }flush();
+           }
+           void tag(const string& l){
+            auto sp=l.find(' '),q=l.find('"'),r=l.rfind('"');
+            if(sp==string::npos||q==string::npos||r<=q)return;
+            string k=l.substr(1,sp-1),v=l.substr(q+1,r-q-1);
+            if(k=="Event")event=v;else if(k=="WhiteTitle")white=v;else if(k=="BlackTitle")black=v;
+            else if(k=="WhiteElo")wr=v;else if(k=="BlackElo")br=v;else if(k=="TimeControl")tc=v;
+            else if(k=="Result")result=v;else if(k=="Termination")term=v;
+           }
+           string cause()const{
+            if(lower(term)=="time forfeit")return "clock";
+            if(lower(term)!="normal")return "other";
+            if(result=="1/2-1/2")return "board_draw";
+            if(result!="1-0"&&result!="0-1")return "unknown";
+            string s=lastsan;while(!s.empty()&&(s.back()=='!'||s.back()=='?'))s.pop_back();
+            return !s.empty()&&s.back()=='#'?"checkmate":"normal_decisive_nonmate";
+           }
+           bool bot()const{return white=="BOT"||black=="BOT";}
+           bool tournament()const{auto e=lower(event);return e.find("tournament")!=string::npos||e.find("arena")!=string::npos||e.find("swiss")!=string::npos;}
+           bool allowed()const{return lower(term)=="normal"||lower(term)=="time forfeit";}
+          };
+          const set<string> controls={"60+0","180+0","180+2","300+0","600+0","600+5"};
+          #include <unordered_map>
+          #include <cstdint>
+          struct Past{
+           unsigned char days[3][32]={};
+           int record(int pool,int day){
+            int n=0;
+            for(int i=1;i<day;i++)n+=days[pool][i];
+            if(day>=1&&day<=30&&days[pool][day]<255)days[pool][day]++;
+            return n;
+           }
+          };
+          int main(){
+           ios::sync_with_stdio(false);cin.tie(nullptr);
+           unordered_map<string,uint32_t> ids;
+           auto id=[&](string s){
+              if(s.empty()||s=="?")throw runtime_error("missing id");
+              return ids.emplace(lower(s),ids.size()).first->second;
+           };
+           unordered_map<string,Past> hist;
+           string date,line,a,b;Game g;bool active=false;
+           long long all=0,kept=0;
+           ofstream out("history.bin",ios::binary);
+           const map<string,unsigned> cs={{"60+0",0},{"180+0",1},{"180+2",2},{"300+0",3},{"600+0",4},{"600+5",5}};
+           auto finish=[&](){
+            if(!active)return;
+            ++all;
+            if(all%5000000==0)cerr<<"processed "<<all<<"\n";
+            if(!controls.count(g.tc)||g.bot()||g.tournament()||!g.allowed())return;
+            if(g.result!="1-0"&&g.result!="0-1"&&g.result!="1/2-1/2")return;
+            int w=rating(g.wr),v=rating(g.br),gap=w-v;
+            if(w<0||v<0)return;
+            int day=date.size()==10&&date.substr(0,8)=="2025.09."?stoi(date.substr(8)):0;
+            if(day<1||day>30)day=0;
+            int pool=cs.at(g.tc)==0?0:cs.at(g.tc)<4?1:2;
+            int pw=0,pb=0;
+            if(g.plies>0){
+             pw=hist[lower(a)].record(pool,day);
+             pb=hist[lower(b)].record(pool,day);
+            }
+            if(gap< -400||gap>=400)return;
+            unsigned status=day>=16&&g.plies>0?(min(pw,pb)>=10?2:1):0;
+            int band=floorbin(w+v,400)/2;
+            if(band<800||band>=2200)return;
+            string cause=g.cause();
+            uint32_t k=cause=="checkmate"?1:cause=="normal_decisive_nonmate"?2:cause=="board_draw"?3:4;
+            uint32_t row[9]={id(a),id(b),cs.at(g.tc),uint32_t(band),uint32_t(floorbin(gap,gap>=-200&&gap<200?25:50)+400),k,uint32_t(g.result=="1-0"),uint32_t(g.plies),status};
+            out.write(reinterpret_cast<char*>(row),sizeof row);++kept;
+           };
+           while(getline(cin,line)){
+            if(!line.empty()&&line.back()=='\r')line.pop_back();
+            if(line.rfind("[Event ",0)==0){finish();g=Game{};a=b=date="";active=true;}
+            if(!active||line.empty())continue;
+            if(line[0]=='['){
+             if(line.rfind("[White \"",0)==0)a=line.substr(8,line.rfind('"')-8);
+             else if(line.rfind("[Black \"",0)==0)b=line.substr(8,line.rfind('"')-8);
+             else if(line.rfind("[UTCDate \"",0)==0)date=line.substr(10,line.rfind('"')-10);
+             else g.tag(line);
+            }else if(!g.bot()&&!g.tournament()&&g.allowed()&&controls.count(g.tc))g.moves(line);
+           }
+           finish();out.close();
+           if(!out||cin.bad()||all!=87049890)throw runtime_error("archive incomplete");
+           cout<<"verified raw count "<<all<<" selected "<<kept<<" players "<<ids.size()<<"\n";
+          }
+          ENDCODE
+          cat > "$wd/history.py" <<'ENDCODE'
+          """September, days 16-30. Fixed full-month signs and precision weights.
+          Paired September sensitivities for board and checkmate timing separately.
+          Run with history.bin, bands.csv, bins.csv and players.py in this private directory.
+          """
+          import csv, os
+          import numpy as np
+          from players import variance, references, CONTROLS
+          def main():
+              assert __debug__ and os.path.getsize("history.bin") % 36 == 0
+              raw=np.memmap("history.bin","<u4",mode="r").reshape(-1,9)
+              bands,bins=references()
+              # [group,gap,ending,White win,eligibility]
+              shape=(42,32,2,2,3)
+              ncell=np.prod(shape)
+              stats=np.zeros((3,ncell))
+              pairs=[];codes=[];moves=[]
+              for offset in range(0,len(raw),1000000):
+                  chunk=raw[offset:offset+1000000]
+                  a,b,c,r,g,k,w,t,h=chunk[chunk[:,5]<=2].T
+                  assert (a!=b).all() and np.all(h<3)
+                  f=np.minimum(a,b).astype('uint64')<<32 | np.maximum(a,b)
+                  code=((((c*7+(r-800)//200)*32+g//25)*2+k-1)*2+w)*3+h
+                  m=(t+1)//2
+                  for j in range(3):stats[j]+=np.bincount(code,weights=m.astype(float)**j,minlength=ncell)
+                  ok=h>=1
+                  pairs.append(f[ok]);codes.append(code[ok]);moves.append(m[ok])
+              key=np.concatenate(pairs);order=np.argsort(key)
+              key=key[order];code=np.concatenate(codes)[order];moves=np.concatenate(moves)[order]
+              del order,pairs,codes
+              ids=np.arange(ncell).reshape(shape)
+              n,s,q=stats
+              out=[]
+              for metric,numends in [('board',2),('mate',1)]:
+                  coefs=np.zeros((2,2,ncell))
+                  pts=np.full((2,42),np.nan)
+                  sizes=np.zeros((2,42),dtype=int)
+                  support=np.zeros((42,2),dtype=int)
+                  for j,refs in enumerate(bins):
+                      cells={1:[],-1:[]}
+                      for r in refs:
+                          gap=float(r['gap'])+float(bands[j]['edge'])
+                          if abs(gap)<=50:continue
+                          support[j,0]+=1
+                          ix=ids[j,(int(r['bin'])+400)//25,:numends]
+                          N=n[ix].sum((0,2))
+                          if metric=='board':assert N.sum()==int(r['n']) and N[1]==float(r['white'])
+                          if n[ix[:,:,2]].sum(axis=0).min()<25:continue
+                          support[j,1]+=1
+                          avg=s[ix].sum((0,2))/N
+                          v=(q[ix].sum((0,2))/N-avg**2)/(N-1)
+                          prec=1/v.sum()
+                          if metric=='board':assert abs(prec/float(r['weight'])-1)<1e-8
+                          cells[1 if gap>0 else -1].append((prec,ix))
+                      if not all(cells.values()) or support[j,1]<3:continue
+                      pts[:,j]=0.
+                      for sign,block in cells.items():
+                          tot=sum(a for a,i in block)
+                          for prec,ix in block:
+                              for split in (0,1):
+                                  for side in (0,1):
+                                      sel=ix[:,side,(1+split):].ravel()
+                                      cnt=n[sel].sum()
+                                      sizes[split,j]+=int(cnt)
+                                      mean=s[sel].sum()/cnt
+                                      w=.5*sign*(1-2*side)*prec/tot
+                                      pts[split,j]+=w*mean
+                                      coefs[split,0,sel]=w/cnt
+                                      coefs[split,1,sel]=-w*mean/cnt
+                  grp=code//(32*12)
+                  active=coefs[0,0,code]!=0
+                  for contrast,wt in [('slope',np.arange(-6,7,2)/112),('1100',np.eye(7)[1]),('2100',np.eye(7)[6])]:
+                      w=wt[grp%7]
+                      idx=np.flatnonzero(active&(w!=0))
+                      groups=grp[idx]//7
+                      cw=code[idx]
+                      scores=(coefs[:,0,cw]*moves[idx]+coefs[:,1,cw])*w[idx]
+                      assert np.max(abs(scores.sum(1)))<1e-7
+                      pair=key[idx]
+                      for i,c in enumerate(CONTROLS+['all']):
+                          mask=np.ones(42,dtype=bool) if i==6 else np.arange(42)//7==i
+                          use=mask & (np.tile(wt,6)!=0)
+                          divisor=6 if i==6 else 1
+                          it=(groups==i) if i<6 else slice(None)
+                          estimates=pts[:,use]@np.tile(wt,6)[use]/divisor
+                          n0,n1=sizes[:,use].sum(1)
+                          total,kept=support[use].sum(0)
+                          row=[metric,c,contrast,total,kept,n0,n1]
+                          for point,score in [(estimates[0],scores[0]),(estimates[1],scores[1]),(estimates[1]-estimates[0],scores[1]-scores[0])]:
+                              v=variance(pair[it],score[it]) if np.isfinite(point) else np.nan
+                              row.extend([point,np.sqrt(v)/divisor if v>=0 else np.nan])
+                          out.append(row)
+              with open('history.csv','w',newline='') as f:
+                  w=csv.writer(f)
+                  w.writerow('metric control contrast total_bins shared_bins late_month_n prior10_n reference se_reference prior10 se_prior10 difference se_difference'.split())
+                  w.writerows(out)
+              for r in out:
+                  if r[1]=='all': print(r)
+          if __name__=='__main__':main()
+          ENDCODE
+          cat > "$wd/clock_dyad.py" <<'ENDCODE'
+          """September 2025 dyadic uncertainty at 1100 for checkmate timing through move 50.
+          Run beside history.bin (nine <u4 columns), bands.csv, bins.csv, players.py,
+          and mate_clock.py. The ninth field is ignored. Uses full-horizon mate precision
+          weights within favorite color. As in mate_clock.stats, IPCW scores include
+          estimation of censoring survival. Eligibility, signs and precisions are fixed.
+          """
+          import csv
+          from pathlib import Path
+          import numpy as np
+          from players import MONTH, CONTROLS, references, variance
+          from mate_clock import stats
+          
+          def analyze():
+              bands,bins=references()
+              selected={}
+              for c in range(len(CONTROLS)):
+                  j=7*c+1
+                  for row in bins[j]:
+                      diff=float(row['gap'])+float(bands[j]['edge'])
+                      if abs(diff)>50:
+                          selected[(c,int(row['bin'])+400)]=(np.sign(diff),row)
+              path=Path('history.bin')
+              assert path.stat().st_size%36==0
+              data=np.memmap(path,'<u4',mode='r').reshape(-1,9)
+              parts=[]
+              for start in range(0,len(data),1000000):
+                  block=data[start:start+1000000]
+                  parts.append(block[block[:,3]==1000,:8])
+              band=np.concatenate(parts)
+              del parts
+              assert band[:,2].max()<6 and band[:,4].max()<800
+              code=band[:,2]*800+band[:,4]
+              by_control=[[] for _ in CONTROLS]
+              for (c,g),(sign,row) in selected.items():
+                  a,b,_,_,_,e,w,p=band[code==800*c+g].T
+                  assert np.all(a!=b) and max(a.max(),b.max())<=4000000
+                  assert e.min()>=1 and e.max()<=4 and w.max()<=1
+                  assert sum_board(e,w)==(int(row['n']),float(row['white']))
+                  pair=(np.minimum(a,b).astype(np.uint64)<<32)|np.maximum(a,b)
+                  key=10*p+2*e+w
+                  counts=np.bincount(key)
+                  ix=counts.nonzero()[0]
+                  n=counts[ix]
+                  p,e,w=ix//10,ix%10//2,ix%2
+                  x=(p+1)//2
+                  v=0.
+                  for side in (0,1):
+                      k=(e==1)&(w==side)
+                      assert n[k].sum()>=25
+                      mu=np.average(x[k],weights=n[k])
+                      v+=np.average((x[k]-mu)**2,weights=n[k])/(n[k].sum()-1)
+                  raw=stats(p,n,e,w,50)
+                  adj=stats(p,n,e,w,50,True)
+                  assert raw is not None and adj is not None and v>0
+                  point=np.array([raw[0],adj[0],adj[0]-raw[0]])
+                  lookup=np.zeros((len(counts),3))
+                  lookup[ix]=np.column_stack([raw[2],adj[2],adj[2]-raw[2]])
+                  by_control[c].append((sign,1/v,point,pair,lookup[key]))
+              points=[]
+              scores=[]
+              pairs=[]
+              for rows in by_control:
+                  assert len(rows)>=3 and {r[0] for r in rows}=={-1,1}
+                  point=np.zeros(3)
+                  sc,pk=[],[]
+                  for sign,precision,estimate,pair,score in rows:
+                      coef=.5*sign*precision/sum(r[1] for r in rows if r[0]==sign)
+                      point+=coef*estimate
+                      sc.append(coef*score)
+                      pk.append(pair)
+                  points.append(point)
+                  scores.append(np.concatenate(sc))
+                  pairs.append(np.concatenate(pk))
+              for i,control in enumerate(CONTROLS+['all','outside bullet']):
+                  group=slice(i,i+1) if i<6 else slice(i-6,6)
+                  point=np.mean(points[group],axis=0)
+                  pair=np.concatenate(pairs[group])
+                  order=np.argsort(pair)
+                  pair=pair[order]
+                  score=np.concatenate(scores[group])[order]/len(points[group])
+                  assert np.max(np.abs(score.sum(axis=0)))<1e-7
+                  for label,estimate,s in zip(['restricted','weighted','change'],point,score.T):
+                      v=variance(pair,s)
+                      assert np.isfinite(v) and v>=0
+                      yield [MONTH,control,1100,50,label,estimate,np.sqrt(v)]
+          
+          def sum_board(e,w):
+              return np.count_nonzero(e<=2),w[e<=2].sum()
+          
+          if __name__=='__main__':
+              assert __debug__
+              output=list(analyze())
+              with open('clock_dyad.csv','w',newline='') as f:
+                  writer=csv.writer(f)
+                  writer.writerow(['month','control','midpoint','horizon','metric','estimate','se'])
+                  writer.writerows(output)
+          ENDCODE
+          cat > "$wd/mate_clock.py" <<'ENDCODE'
+          """At rating midpoint 1100, checkmate-only U with clock exits treated as censoring.
+          Run from results/ or via reproduce.py. All contrasts retain full-horizon
+          checkmate weights. Standard errors include estimation of censoring survival,
+          but treat the bin weights and favorite assignments as fixed. No player clusters.
+          """
+          from pathlib import Path
+          import csv, numpy as np
+          root=Path(__file__).resolve().parents[1]
+          controls=['1+0','3+0','3+2','5+0','10+0','10+5']
+          def read(f):
+              with open(f+'.csv') as stream: return list(csv.DictReader(stream))
+          def stats(p,n,e,w,h=None,censor=False):
+              # Events at tied plies precede clock exits. Nonmate wins and normal draws
+              # are competing events. Censor weights are inverse probability of no prior flag.
+              x=(p+1)//2
+              c=e==4
+              risk=np.bincount(p,weights=n)[::-1].cumsum()[::-1]
+              censor_count=np.bincount(p,weights=n*c,minlength=len(risk))
+              after=np.r_[risk[1:],0.]
+              before=after+censor_count
+              if h and (len(risk)<=2*h or risk[2*h]<25):return None
+              ipw=np.ones(len(risk))
+              if censor:
+                  ipw[1:]=np.cumprod(before[:-1]/after[:-1])
+              d=0.
+              residual=np.zeros(len(p))
+              for side in [0,1]:
+                  include=(e==1)&(w==side)
+                  if h:include&=x<=h
+                  if n[include].sum()<25:return None
+                  z=ipw[p]*include
+                  mu=np.average(x,weights=n*z)
+                  d+=(1-2*side)*mu
+                  residual+=(1-2*side)*(x-mu)*z/(n@z)
+              # One empirical count at ply t changes all inverse survival weights
+              # at subsequent plies. Differentiate the log of their product.
+              score=residual.copy()
+              if censor:
+                  a=np.bincount(p,weights=residual*n,minlength=len(risk))
+                  tail=np.r_[a[:0:-1].cumsum()[::-1],0.]
+                  common=np.r_[0.,np.cumsum(tail[:-1]*(1/before[:-1]-1/after[:-1]))]
+                  score+=common[p]+c*np.divide(tail,before,out=np.zeros_like(tail),where=before>0)[p]
+              assert abs(n@score)<1e-9
+              return d,float(n@(score**2)),score
+          def main():
+              bands=read('bands')
+              bins=read('bins')
+              ref=read('ending_profiles')
+              rows=[]
+              for file in sorted((root/'data/endings').glob('*.npz')):
+                  mo=file.stem
+                  with np.load(file) as data:
+                      for i,c in enumerate(controls):
+                          def select(r):return r['month']==mo and r['control']==c
+                          edge=float(next(r for r in bands if select(r) and int(r['band'])==1000)['edge'])
+                          raw=data['c'+str(i)].astype('int64')
+                          pairs=[]
+                          for r in bins:
+                              if not select(r) or int(r['band'])!=1000:continue
+                              g=float(r['gap'])+edge
+                              if abs(g)<=50:continue
+                              e,w,p,n=raw[(raw[:,0]==1000)&(raw[:,1]==int(r['bin'])),2:].T
+                              x=(p+1)//2
+                              v0=0.
+                              for side in [0,1]:
+                                  ix=(e==1)&(w==side)
+                                  total=n[ix].sum()
+                                  v0+=np.average((x[ix]-np.average(x[ix],weights=n[ix]))**2,weights=n[ix])/(total-1)
+                              pairs.append((np.sign(g),1/v0,p,n,e,w))
+                          for h in [50,60,70]:
+                              rec=[]
+                              for sign,prec,p,n,e,w in pairs:
+                                  raw=stats(p,n,e,w,h)
+                                  if raw is None:continue
+                                  full=stats(p,n,e,w)
+                                  adj=stats(p,n,e,w,h,True)
+                                  delta=adj[0]-raw[0]
+                                  rec.append([sign,prec,full[0],full[1],raw[0],raw[1],adj[0],adj[1],delta,n@(adj[2]-raw[2])**2,n.sum(),n[e==4].sum(),n[e==1].sum(),n[(e==1)&(p<=2*h)].sum()])
+                              if len(rec)<3 or {r[0] for r in rec}!={1,-1}:
+                                  print('unsupported',mo,c,h,len(rec));continue
+                              a=np.array(rec)
+                              weights=a[:,1]*a[:,0]/2
+                              for sign in [-1,1]:
+                                  ix=a[:,0]==sign
+                                  weights[ix]/=a[ix,1].sum()
+                              row=dict(month=mo,control=c,horizon=h,available=len(pairs),used=len(a))
+                              for j,name in enumerate(['full','restricted','weighted','change']):
+                                  row[name]=weights@a[:,2+2*j]
+                                  row[name+'_se_working']=np.sqrt((weights**2)@a[:,3+2*j])
+                              for j,name in enumerate(['all_records','clock','mates','mates_to_horizon']):
+                                  row[name]=int(a[:,10+j].sum())
+                              if h==50:
+                                  assert len(a)==len(pairs)
+                                  u=next(r for r in ref if select(r) and r['midpoint']=='1100')
+                                  assert abs(row['full']-float(u['mate']))<1e-9
+                              rows.append(row)
+              with open('mate_clock.csv','w',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+              for h in (50,60,70):
+                  for c in controls:
+                      z=[r for r in rows if r['horizon']==h and r['control']==c]
+                      if not z:continue
+                      print(c,h,len(z),sum(r['used']<r['available'] for r in z),
+                            *[round(float(np.median([r[k] for r in z])),5) for k in ('full','restricted','weighted','change')],
+                            'negative',sum(r['weighted']<0 for r in z), 'weighted range',np.round([min(r['weighted'] for r in z),max(r['weighted'] for r in z)],4))
+          if __name__=='__main__':main()
+          ENDCODE
+          cat > "$wd/players.py" <<'ENDCODE'
+          """Conditional dyadic sandwich SEs for September 2025. Requires NumPy.
+          
+          Run with games.bin, bins.csv, bands.csv in the working directory.
+          Only players.csv is written. Codes for controls follow CONTROLS below.
+          Each little-endian uint32 record contains two anonymous nonnegative player
+          indices, control, band lower edge, signed gap lower edge + 400, ending
+          (1 mate / 2 other decisive / 3 draw / 4 clock), White-win flag and plies.
+          Uses original eligibility, White edge, favorite signs and fixed moment weights.
+          No finite-sample multiplier. A pair is unordered even on color reversal.
+          """
+          import csv
+          import os
+          import numpy as np
+          
+          CONTROLS = ['1+0','3+0','3+2','5+0','10+0','10+5']
+          MONTH = '2025-09'
+          NGRP, NGAP, NTAG = 42, 32, 50
+          SIZE = NGRP * NGAP * NTAG
+          MASK = (1 << 32) - 1
+          
+          def read():
+              assert os.path.getsize('games.bin') % 32 == 0
+              raw = np.memmap('games.bin', '<u4', mode='r').reshape(-1,8)
+              code = np.empty(len(raw),dtype=np.int32)
+              moves = np.empty(len(raw),dtype=np.uint32)
+              pair = np.empty(len(raw),dtype=np.uint64)
+              counts, sums, squares = np.zeros((3,SIZE))
+              for start in range(0,len(raw),1_000_000):
+                  section=slice(start,start+1_000_000)
+                  x,y,c,r,g,e,w,t = raw[section].T
+                  assert max(x.max(),y.max())<=4_000_000 and not np.any(x==y)
+                  assert c.max()<6 and r.min()>=800 and r.max()<2200 and not np.any(r%200)
+                  assert g.max()<800 and not np.any(g%25) and e.min()>=1 and e.max()<=4
+                  assert w[e<=2].max(initial=0)<=1
+                  m=(t+1)//2
+                  window=np.searchsorted([10,20,40,50],m)
+                  cell=(c*7+(r-800)//200)*NGAP+g//25
+                  z=cell*NTAG+e*10+(w*(e<=2))*5+window
+                  code[section]=z
+                  moves[section]=m
+                  pair[section]=(np.minimum(x,y).astype(np.uint64)<<32) | np.maximum(x,y)
+                  counts += np.bincount(z,minlength=SIZE)
+                  sums += np.bincount(z,weights=m,minlength=SIZE)
+                  squares += np.bincount(z,weights=m.astype(float)**2,minlength=SIZE)
+              return pair,code,moves,counts,sums,squares
+          
+          def references():
+              def group(row):
+                  return 7*CONTROLS.index(row['control'])+(int(row['band'])-800)//200
+              def readrows(name):
+                  with open(name+'.csv') as f:
+                      for r in csv.DictReader(f):
+                          if r['month']==MONTH and 800<=int(r['band'])<2200:
+                              yield r
+              bands={group(r):r for r in readrows('bands')}
+              bins=[[] for j in range(NGRP)]
+              for r in readrows('bins'):
+                  bins[group(r)].append(r)
+              assert len(bands)==NGRP
+              return bands,bins
+          
+          def forms(n,s,q):
+              """Represent each plug-in influence as a * final move + b."""
+              bands,bins=references()
+              ref=np.arange(SIZE).reshape(NGRP,NGAP,5,2,5)
+              u={}
+              for name,ends in [('U',[1,2]),('U_mate',[1]),('U_other',[2])]:
+                  point=np.zeros(NGRP)
+                  a,b=np.zeros((2,SIZE))
+                  for j,rows in enumerate(bins):
+                      weights={1:[],-1:[]}
+                      for row in rows:
+                          adjusted=float(row['gap'])+float(bands[j]['edge'])
+                          if abs(adjusted)<=50:
+                              continue
+                          g=(int(row['bin'])+400)//25
+                          ix=ref[j,g,ends]
+                          cnt=n[ix].sum(axis=(0,2))
+                          if name=='U':
+                              assert cnt.sum()==float(row['n']) and cnt[1]==float(row['white'])
+                          elif min(cnt)<25:
+                              continue
+                          assert min(cnt)>1
+                          mu=s[ix].sum(axis=(0,2))/cnt
+                          v=q[ix].sum(axis=(0,2))/cnt-mu**2
+                          denom=(v/(cnt-1)).sum()
+                          assert denom>0
+                          weight=1/denom
+                          if name=='U':
+                              assert abs(weight/float(row['weight'])-1)<1e-8
+                              weight=float(row['weight'])
+                          weights[1 if adjusted>0 else -1].append((weight,ix,cnt,mu))
+                      if not all(weights.values()) or sum(map(len,weights.values()))<3:
+                          point[j]=np.nan
+                          continue
+                      for sign,block in weights.items():
+                          total=sum(t[0] for t in block)
+                          for weight,ix,cnt,mu in block:
+                              f=.5*sign*weight/total
+                              point[j]+=f*(mu[0]-mu[1])
+                              for k in [0,1]:
+                                  loc=ix[:,k,:]
+                                  a[loc]=f*(1-2*k)/cnt[k]
+                                  b[loc]=-mu[k]*a[loc]
+                      if name=='U':
+                          assert abs(point[j]-float(bands[j]['upset']))<1e-8
+                  u[name]=(point,a,b)
+              u['U_mate_minus_other']=tuple(x-y for x,y in zip(u['U_mate'],u['U_other']))
+              yield from u.items()
+              x=np.arange(-87.5,100,25)/100
+              for name in ('conditional','net_half','white','black'):
+                  point=np.zeros(NGRP)
+                  a,b=np.zeros((2,SIZE))
+                  for j in range(NGRP):
+                      for k,coef in enumerate(100*x/(x@x)):
+                          loc=ref[j,k+12]
+                          for window,sign in [(1,-1),(3,1)]:
+                              ix=loc[:,:,window]
+                              target=np.zeros((5,2))
+                              if name in ('conditional','white'):
+                                  target[1:3,1]=1
+                              elif name=='black':
+                                  target[1:3,0]=1
+                              else:
+                                  target[1:3,:]=[-.5,.5]
+                              inc=loc[1:3,:,window].ravel() if name=='conditional' else loc[:,:,window:].ravel()
+                              den=n[inc].sum()
+                              assert den>0
+                              pred=(n[ix]*target).sum()/den
+                              point[j]+=coef*sign*pred
+                              b[inc]-=coef*sign*pred/den
+                              b[ix]+=coef*sign*target/den
+                  yield name,(point,a,b)
+          
+          def variance(pair,score):
+              """Sum player score squares minus sum unordered pair score squares."""
+              if not len(score): return 0.
+              starts=np.r_[0,np.flatnonzero(pair[1:]!=pair[:-1])+1]
+              agg=np.add.reduceat(score,starts)
+              unique=pair[starts]
+              n=int((unique & MASK).max())+1
+              left=np.bincount((unique>>32).astype(np.intp),weights=agg,minlength=n)
+              left+=np.bincount((unique & MASK).astype(np.intp),weights=agg,minlength=n)
+              return float(np.sum(left**2)-np.sum(agg**2))
+          
+          def evaluate(pair,code,moves,metric,params):
+              point,a,b=params
+              active=(a!=0)|(b!=0)
+              take=active[code]
+              cat=code[take]
+              key=pair[take]
+              score=a[cat]*moves[take]+b[cat]
+              groups=cat//(NTAG*NGAP)
+              assert np.abs(np.bincount(groups,weights=score)).max(initial=0)<1e-7
+              del cat,take
+              grad=np.arange(-6,7,2)/112.
+              contrasts={'slope':grad, '900':np.eye(7)[0], '1100':np.eye(7)[1],
+                         '2100':np.eye(7)[6], '2100-1100':np.eye(7)[6]-np.eye(7)[1]}
+              # Keep full support fixed. Unsupported estimates are NA, never imputed.
+              for label,weight in contrasts.items():
+                  per=np.array([sum(v*w for v,w in zip(row,weight) if w!=0) for row in point.reshape(6,7)])
+                  idx=np.flatnonzero(weight[groups%7]!=0)
+                  ctrl=groups[idx]//7
+                  pk=key[idx]
+                  sc=score[idx]*weight[groups[idx]%7]
+                  for j,control in enumerate(CONTROLS+['all','outside bullet']):
+                      p=per[j-6:].mean() if j>=6 else per[j]
+                      v=np.nan
+                      if np.isfinite(p):
+                          if j==6:
+                              v=variance(pk,sc)/36
+                          elif j==7:
+                              keep=ctrl!=0
+                              v=variance(pk[keep],sc[keep])/25
+                          else:
+                              keep=ctrl==j
+                              v=variance(pk[keep],sc[keep])
+                      yield [metric,control,label,p,np.sqrt(v) if v>=0 else np.nan]
+                  del idx,ctrl,pk,sc
+          
+          def main():
+              assert __debug__
+              pair,code,moves,n,s,q=read()
+              order=np.argsort(pair)
+              pair,code,moves=pair[order],code[order],moves[order]
+              del order
+              output=[]
+              for metric,params in forms(n,s,q):
+                  output.extend(evaluate(pair,code,moves,metric,params))
+              with open('players.csv','w',newline='') as f:
+                  w=csv.writer(f)
+                  w.writerow(['metric','control','contrast','estimate','se'])
+                  w.writerows(output)
+          
+          if __name__=='__main__':
+              main()
+          ENDCODE
+          g++ -O3 -std=c++17 "$wd/scan.cpp" -o "$wd/scan"
+          for table in bands bins; do curl -fsSL --retry 3 "https://raw.githubusercontent.com/IARNOUS/chess-advantage/5e85a111e4a6e874253654fbb9787e6660946fe5/results/$table.csv" -o "$wd/$table.csv"; done
+          python src/range_archive.py plan --plan "$wd/plan.json" --url https://database.lichess.org/standard/lichess_db_standard_rated_2025-09.pgn.zst
+          mkfifo "$wd/feed"
+          sha256sum < "$wd/feed" > "$wd/actual" &
+          pid=$!
+          python research_support/phase_p/spool.py stream "$wd/plan.json" "$wd/spool" | tee "$wd/feed" | zstd -dc | (cd "$wd"; ./scan)
+          wait "$pid"
+          grep -q 'b2b22f4c62c198191e370337249dcdbe3cff3f88e74f7c08b707daf6e0018f4d' "$wd/actual"
+          (cd "$wd"; python history.py && python clock_dyad.py)
+          mkdir -p inference
+          cp "$wd/history.csv" "$wd/clock_dyad.csv" inference/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f inference/history.csv inference/clock_dyad.csv
+          git commit -m "Paired history and clock estimates without identifiers"
+          git push origin HEAD:refs/heads/history-cluster-$GITHUB_RUN_ID
