@@ -1,0 +1,61 @@
+name: Final checkmate and censoring audit
+on:
+  push:
+    branches: [ending-audit-dec25]
+    paths: ['.github/workflows/split.yml']
+permissions:
+  contents: write
+jobs:
+  reduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          pip install -q pandas
+          mkdir -p endings
+          cat > landmark_reduce.py <<'ENDPY'
+          from pathlib import Path
+          import sys, pandas as pd, numpy as np
+          m=sys.argv[1]
+          dfs=[]
+          ids=['control','band','gap','type','white','plies']
+          for f in sorted(Path('input',m).glob('*.gz')):
+           d=pd.read_csv(f)
+           d=d[d.rating.between(800,2199)&d.gap.between(-400,399)].copy()
+           d['band']=d.rating//200*200
+           d['white']=(d.result=='1-0').astype(int)
+           d['type']=d.cause.map({'checkmate':1,'normal_decisive_nonmate':2,'board_draw':3,'clock':4})
+           assert d.type.notna().all()
+           d.loc[d.type>=3,'white']=0
+           dfs.append(d.groupby(ids)['count'].sum().reset_index())
+           if len(dfs)==5:dfs=[pd.concat(dfs).groupby(ids)['count'].sum().reset_index()]
+          d=pd.concat(dfs).groupby(ids)['count'].sum().reset_index()
+          names=['60+0','180+0','180+2','300+0','600+0','600+5']
+          arrays={}
+          for i,t in enumerate(names):
+           a=d[d.control==t].iloc[:,1:].to_numpy(dtype=np.int64)
+           assert (a.astype(np.int32)==a).all()
+           arrays['c'+str(i)]=a.astype(np.int32)
+          print(m,len(d),int(d['count'].sum()))
+          np.savez_compressed('endings/'+m+'.npz',**arrays)
+          ENDPY
+          for mref in 2025-09:42a0631ee8bed2436a06eb22ab771ce2b2026807 2026-01:363dd3e78895add610d70035bf98510a2e5c0f52 2026-09:aab0a7f220fa1f10cb531a1905888b737784771c 2026-10:f18d950370d8357e4ff4552ef19f743746c5e580 2026-11:7a0348cccd7137e0ffeba62ed92c8de7b32fc90f; do
+            m=${mref%:*}
+            git fetch --depth=1 origin "${mref#*:}"
+            mkdir -p input/$m
+            git ls-tree -r --name-only FETCH_HEAD | grep -E '(^|/)extended_hist.csv.gz$' > paths
+            if [ "$m" = 2026-09 ]; then grep '^part-' paths > files; else grep -v '^part-' paths | head -1 > files; fi
+            i=0
+            while read -r file; do git show "FETCH_HEAD:$file" > "input/$m/$i.gz"; i=$((i+1)); done < files
+            python landmark_reduce.py $m
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in endings/*.npz; do split -b 460000 -d "$f" "$f."; done
+          ls -l endings
+          git add -f endings/*.npz.*
+          git commit -m "Save anonymous ending and duration counts"
+          git push origin HEAD:refs/heads/endings-$GITHUB_RUN_ID
