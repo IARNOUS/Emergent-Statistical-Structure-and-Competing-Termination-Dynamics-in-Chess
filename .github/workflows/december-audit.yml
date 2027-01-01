@@ -1,0 +1,56 @@
+name: Verify December scores and apply November models
+on:
+  push:
+    branches: [december-2026-final-validation]
+    paths: ['.github/workflows/december-audit.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: december-final
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            december2026
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IARNOUS/chess-advantage
+          ref: 2229c63310f004cb6b8c3a6a95706e0df2901917
+          path: publication
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: december-2026-aggregates
+          path: inputs
+          run-id: 53194547532
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recheck official checksum and reproduce decisions from aggregate counts
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://database.lichess.org/standard/sha256sums.txt | awk '$2=="lichess_db_standard_rated_2026-12.pgn.zst" {print $1}' | diff -u inputs/december-archive.sha256 -
+          cat inputs/revisions.txt inputs/source.txt inputs/december-archive.sha256 inputs/counts.csv inputs/control_counts.csv inputs/decisions.json
+          python -m pip install -q numpy==2.3.5
+          python december2026/audit.py publication inputs results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: december-2026-audited-tables
+          path: |
+            results/*.csv
+            inputs/decisions.json
+            inputs/source.txt
+            inputs/revisions.txt
+            inputs/*sha256
+            inputs/*counts.csv
+          retention-days: 30
+          if-no-files-found: error
