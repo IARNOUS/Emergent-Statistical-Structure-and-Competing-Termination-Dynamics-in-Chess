@@ -1,0 +1,104 @@
+name: December 2026 final holdout
+on:
+  push:
+    branches: [december-2026-final-validation]
+    paths: ['.github/workflows/december-final.yml']
+permissions:
+  contents: read
+concurrency: december-final
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: IARNOUS/chess-advantage
+          ref: 604eaea2c1440b7daa97de7bd955603e70507701
+          path: frozen
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IARNOUS/chess-advantage
+          ref: 754489aee30f814f2bf5077d97b8fb30059628ad
+          path: addendum
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IARNOUS/chess-advantage
+          ref: 2229c63310f004cb6b8c3a6a95706e0df2901917
+          path: historical
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned inputs and build unchanged parser
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -q numpy==2.3.5 pandas==2.3.3
+          (cd frozen/data && sha256sum -c SHA256SUMS)
+          g++ -O3 -std=c++17 frozen/december/parse.cpp -o parse
+          zstd --version
+          mkdir -p out input/2026-12 packed endings risk frozen/build
+          for d in frozen addendum historical; do git -C "$d" rev-parse HEAD; done | tee frozen/build/revisions.txt
+      - name: Wait for official checksum and release listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://database.lichess.org/standard
+          file=lichess_db_standard_rated_2026-12.pgn.zst
+          for i in {1..72}; do
+            if curl -fsSL --max-time 25 "$base/sha256sums.txt" -o sums && curl -fsSL --max-time 25 "$base/list.txt" -o urls && grep -Fxq "$base/$file" urls && awk -v f="$file" '$2==f {print $1}' sums > expected && grep -Eq '^[0-9a-f]{64}$' expected && test "$(wc -l < expected)" = 1; then
+              cp expected frozen/build/expected.sha256
+              cat expected
+              exit 0
+            fi
+            echo "Check $i at $(date -u) — release unverified"
+            sleep 120
+          done
+          echo "No official release confirmed. No score."
+          exit 1
+      - name: Stream full official archive through frozen parser and verify SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=lichess_db_standard_rated_2026-12.pgn.zst
+          echo "https://database.lichess.org/standard/$file" > frozen/build/source.txt
+          date -u +%FT%TZ >> frozen/build/source.txt
+          mkfifo compressed
+          sha256sum < compressed > digest &
+          pid=$!
+          curl --fail --silent --show-error --location --speed-limit 1024 --speed-time 180 "$(head -1 frozen/build/source.txt)" | tee compressed | zstd -dc | ./parse out
+          wait "$pid"
+          cut -d' ' -f1 digest > frozen/build/december-archive.sha256
+          diff -u expected frozen/build/december-archive.sha256
+          date -u +%FT%TZ >> frozen/build/source.txt
+          cat frozen/build/december-archive.sha256 out/counts.csv
+          cp out/{counts,control_counts}.csv frozen/build/
+          gzip -1c out/extended_hist.csv > input/2026-12/merged.gz
+      - name: Reduce and score frozen predictions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python frozen/data/provenance/reduce.py 2026-12
+          python frozen/december/score.py 2026-12 packed/2026-12.npz
+          python addendum/validation/magnitude.py frozen/build/score-2026-12/score.json | tee frozen/build/decisions.json
+          cat frozen/build/score-2026-12/bands.csv
+      - name: Preserve aggregate counts for separate supplementary analyses
+        if: always() && hashFiles('input/2026-12/merged.gz') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -u expected frozen/build/december-archive.sha256
+          python historical/analysis/ending_reduce.py 2026-12
+          python historical/analysis/landmark_reduce.py 2026-12
+          cp -r endings risk frozen/build/
+          cp input/2026-12/merged.gz frozen/build/
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('frozen/build/counts.csv') != ''
+        with:
+          name: december-2026-aggregates
+          path: frozen/build/
+          retention-days: 30
+          if-no-files-found: error
