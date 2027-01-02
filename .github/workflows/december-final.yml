@@ -73,12 +73,12 @@ jobs:
           url = pathlib.Path("frozen/build/source.txt").read_text().splitlines()[0]
           size = 35529498347
           block = 128 * 1024**2
-          workers = 8
+          workers = 3
           def retrieve(start):
               end = min(start+block, size)-1
               path = pathlib.Path(tmp, str(start))
               header = path.with_suffix(".hdr")
-              subprocess.run(["curl","-fsSL","--proto","=https","--retry","4",
+              subprocess.run(["curl","-fsSL","--proto","=https","--retry","8","--retry-delay","65",
                               "--connect-timeout","45","--speed-limit","1024","--speed-time","180",
                               "--range",f"{start}-{end}","--max-filesize",str(end-start+1),
                               "--dump-header",str(header),"-o",str(path),url],check=True)
