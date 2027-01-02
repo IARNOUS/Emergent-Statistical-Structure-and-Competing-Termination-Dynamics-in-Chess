@@ -14,6 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Require successful full December evaluation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/53268941958 --jq '.conclusion')" = success
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -29,7 +35,7 @@ jobs:
         with:
           name: december-2026-aggregates
           path: inputs
-          run-id: 53194547532
+          run-id: 53268941958
           github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
@@ -41,7 +47,14 @@ jobs:
           curl -fsSL --retry 3 https://database.lichess.org/standard/sha256sums.txt | awk '$2=="lichess_db_standard_rated_2026-12.pgn.zst" {print $1}' | diff -u inputs/december-archive.sha256 -
           cat inputs/revisions.txt inputs/source.txt inputs/december-archive.sha256 inputs/counts.csv inputs/control_counts.csv inputs/decisions.json
           python -m pip install -q numpy==2.3.5
+          grep -Fxq 'all,109461061' inputs/counts.csv
           python december2026/audit.py publication inputs results
+          for table in results/{bands,model_transfer,ending_slopes,mate_clock,landmark_gradients,bins}.csv; do
+            echo "BEGIN $table"
+            cat "$table"
+            echo "END $table"
+          done
+          sha256sum results/*.csv inputs/decisions.json inputs/score-2026-12/2026-12.npz
       - uses: actions/upload-artifact@v4
         with:
           name: december-2026-audited-tables
