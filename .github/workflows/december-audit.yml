@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/53268941958 --jq '.conclusion')" = success
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/53269608108 --jq '.conclusion')" = success
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -35,7 +35,7 @@ jobs:
         with:
           name: december-2026-aggregates
           path: inputs
-          run-id: 53268941958
+          run-id: 53269608108
           github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
@@ -49,7 +49,7 @@ jobs:
           python -m pip install -q numpy==2.3.5
           grep -Fxq 'all,109461061' inputs/counts.csv
           python december2026/audit.py publication inputs results
-          for table in results/{bands,model_transfer,ending_slopes,mate_clock,landmark_gradients,bins}.csv; do
+          for table in results/{bands,model_transfer,ending_slopes,mate_clock,landmark_gradients,early_support,ending_profiles,landmark_profiles,bins}.csv; do
             echo "BEGIN $table"
             cat "$table"
             echo "END $table"
